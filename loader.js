@@ -1,4 +1,4 @@
-// نظام التحميل: يحفظ ملفات اللعبة في المتصفح، ولا ينزّل إلا الجديد أو المتغيّر
+
 const REPO='maroadly001293-wq/SHELLS-RIOT',BRANCH='main',CACHE='shells-riot-files';
 const ASSET=/\.(glb|gltf|bin|mp3|ogg|wav|png|jpe?g|webp|ktx2|json)$/i;
 const FALLBACK=['map.glb','mckenzie.glb','bow.glb','anims.glb','shot.mp3','reload.mp3','pump.mp3'];
@@ -10,7 +10,7 @@ export function progress(f,text){
   $('fill').style.width=Math.round(f*100)+'%';$('pct').textContent=Math.round(f*100)+'%';
   if(text)$('msg').textContent=text;
 }
-// بصمة الملف بطريقة git نفسها، لنقارنها ببصمة GitHub
+
 async function gitSha(buf){
   if(!crypto.subtle)return null;
   const head=new TextEncoder().encode('blob '+buf.byteLength+'\0'),all=new Uint8Array(head.length+buf.byteLength);
@@ -37,7 +37,7 @@ export async function loadAssets(){
   navigator.storage?.persist?.().catch(()=>{});
   let cache=null;try{cache=await caches.open(CACHE)}catch{}
   let saved={};try{saved=await (await cache.match(key('manifest'))).json()}catch{}
-  progress(0,'نفحص التحديثات…');
+  progress(0,'Checking for updates…');
   let list=await remoteList();const online=!!list;
   if(!list){const names=Object.keys(saved);list=(names.length?names:FALLBACK).map(p=>({path:p,sha:saved[p]?.sha,size:saved[p]?.size||500000}))}
   const blobs={},need=[];
@@ -47,24 +47,24 @@ export async function loadAssets(){
   }
   const total=need.reduce((s,f)=>s+f.size,0)||1;let done=0;
   for(const [i,f] of need.entries()){
-    const show=n=>progress(.9*Math.min(1,(done+n)/total),`ننزّل ${i+1}/${need.length}: ${f.path} (${MB(done+n)} من ${MB(total)} م.ب)`);
+    const show=n=>progress(.9*Math.min(1,(done+n)/total),`Downloading ${i+1}/${need.length}: ${f.path} (${MB(done+n)} of ${MB(total)} MB)`);
     show(0);
     let blob;
     try{blob=await download(f,show)}
     catch(e){const hit=cache&&await cache.match(key(f.path));if(!hit)throw e;blobs[f.path]=await hit.blob();continue}
     done+=f.size;blobs[f.path]=blob;
     if(cache)try{
-      // إن لم يصل التحديث إلى الموقع بعد، نحفظ البصمة الفعلية فيُعاد تنزيله لاحقاً
+
       const sha=await gitSha(await blob.arrayBuffer())||f.sha;
       await cache.put(key(f.path),new Response(blob));saved[f.path]={sha,size:blob.size};
       await cache.put(key('manifest'),new Response(JSON.stringify(saved)));
-    }catch(e){console.warn('تعذّر الحفظ',e)}
+    }catch(e){console.warn('Could not save',e)}
   }
-  if(online&&cache){ // حذف الملفات التي أُزيلت من المستودع
+  if(online&&cache){
     for(const p in saved)if(!list.some(f=>f.path==p)){delete saved[p];await cache.delete(key(p))}
     await cache.put(key('manifest'),new Response(JSON.stringify(saved))).catch(()=>{});
   }
-  progress(.92,need.length?'نجهّز الحلبة…':'كل شيء محفوظ! نجهّز الحلبة…');
+  progress(.92,need.length?'Building the arena…':'All files saved! Building the arena…');
   return Object.fromEntries(Object.entries(blobs).map(([p,b])=>[p,URL.createObjectURL(b)]));
 }
 
@@ -72,10 +72,10 @@ export async function repair(){
   await caches.delete(CACHE).catch(()=>{});location.reload();
 }
 export function ready(){
-  progress(1,'الحلبة جاهزة!');
+  progress(1,'Arena ready!');
   const b=$('go');b.style.display='inline-block';b.onclick=()=>$('load').remove();
 }
 export function fail(e){
-  $('msg').textContent='خطأ: '+e.message+' — تحقق من الإنترنت';
-  const b=$('go');b.textContent='أعد المحاولة';b.style.display='inline-block';b.onclick=()=>location.reload();
+  $('msg').textContent='Error: '+e.message+' — check your connection';
+  const b=$('go');b.textContent='Retry';b.style.display='inline-block';b.onclick=()=>location.reload();
 }

@@ -1,4 +1,4 @@
-// يجعل الصفحة والمكتبة تعملان دون إنترنت (ملفات اللعبة يديرها loader.js)
+
 const C='shells-riot-shell';
 self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
