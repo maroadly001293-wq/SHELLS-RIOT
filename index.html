@@ -33,11 +33,17 @@ body.menu #menu{display:block;z-index:5}#menu div{position:static}
 #menu #pane.shop{right:auto;width:min(46vw,430px);box-sizing:border-box;background:#1d0d30f2}
 #menu #pane [data-t]{width:185px;font-size:17px;padding-left:40px}
 @media(orientation:portrait){#menu #pane.shop{top:52%;width:100%;right:0}}
+body.edit #x,body.edit #hud,body.edit #by{display:none!important}
+body.edit .ctl{display:block!important;pointer-events:auto!important;touch-action:none}
+body.edit .sel{outline:4px dashed #fff;outline-offset:3px}
+#ed{display:none;left:50%;top:8px;transform:translateX(-50%);z-index:8;gap:8px;white-space:nowrap;background:#1d0d30ee;padding:10px;border-radius:16px}
+body.edit #ed{display:flex}#ed button{position:static;width:auto;height:46px;border-radius:12px;padding:0 14px}#ed button:disabled{opacity:.35}
 </style></head><body>
 <div id="load" ><h1>SHELLS RIOT</h1><div id="guns"><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg></div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div><div id="msg">Starting the engine…</div><button id="go">PLAY! 💥</button><button id="fix">Repair files</button></div>
 <div id="menu"><div id="side"><h1>SHELLS<br>RIOT</h1><button id="play">PLAY</button><button id="shop">SHOP</button><button id="opts">SETTINGS</button><button id="quit">EXIT GAME</button></div><div id="pane"></div></div>
 <div id="bye"><h1>See you, partner!</h1><p>You can close this tab now.</p><button id="again" style="max-width:240px">BACK</button></div>
 <button id="mb" style="right:206px;top:10px">MENU</button>
+<div id="ed"><button data-e="minus">−</button><button data-e="plus">+</button><button data-e="copy">نسخ</button><button data-e="del">حذف النسخة</button><button data-e="reset">الافتراضي</button><button data-e="done">تم</button></div>
 <svg id="x" viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="50" r="36" stroke="#141414" stroke-width="3"/><path d="M50 0V24M50 76V100M0 50H24M76 50H100" stroke="#e0141c" stroke-width="5"/></svg><div id="hud">loading…</div><div id="joy"></div>
 <button id="fire" style="right:24px;bottom:90px">FIRE</button><button id="jump" style="right:128px;bottom:24px">JUMP</button>
 <button id="sw" style="right:128px;bottom:136px">⇄</button>
@@ -351,13 +357,15 @@ let move={x:0,y:0},look,joy;const keys={};
 const BOW_X=$('x').innerHTML;
 const toggle=()=>{if(me&&!me.dead&&busy<=0)equip(me,me.wep=='bow'?'flare':'bow')};
 for(const [id,f] of[['sw',toggle],['fire',fire],['jump',jump],['rel',reload],['view',()=>fps=!fps],['res',()=>respawn()],['ko',()=>{if(!me.dead){juice(at(me,'spine_03'),V(),40);hurt(me,999)}}]])$(id).onpointerdown=e=>{e.stopPropagation();f()};
+
 R.domElement.onpointerdown=e=>{
-  if(e.clientX<innerWidth/2&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY};Object.assign($('joy').style,{display:'block',left:joy.x-59+'px',top:joy.y-59+'px'})}
+  const fx=cfg.layout?.joy?.[0],near=fx&&Math.hypot(e.clientX-fx.x*innerWidth,e.clientY-fx.y*innerHeight)<75*fx.s;
+  if(!joy&&(fx?near:e.clientX<innerWidth/2)){joy={id:e.pointerId,x:fx?fx.x*innerWidth:e.clientX,y:fx?fx.y*innerHeight:e.clientY,r:55*(fx?fx.s:1)};if(!fx)Object.assign($('joy').style,{display:'block',left:joy.x-59+'px',top:joy.y-59+'px'})}
   else{look={id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType=='mouse')fire()}};
 onpointermove=e=>{
-  if(joy&&e.pointerId==joy.id){move.x=T.MathUtils.clamp((e.clientX-joy.x)/55,-1,1);move.y=T.MathUtils.clamp((e.clientY-joy.y)/55,-1,1)}
+  if(joy&&e.pointerId==joy.id){move.x=T.MathUtils.clamp((e.clientX-joy.x)/joy.r,-1,1);move.y=T.MathUtils.clamp((e.clientY-joy.y)/joy.r,-1,1)}
   if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*.006*cfg.sens;pitch=T.MathUtils.clamp(pitch-(e.clientY-look.y)*.005*cfg.sens,-1.45,1.3);look.x=e.clientX;look.y=e.clientY}};
-onpointerup=onpointercancel=e=>{if(joy&&e.pointerId==joy.id){joy=null;move={x:0,y:0};$('joy').style.display='none'}if(look&&e.pointerId==look.id)look=null};
+onpointerup=onpointercancel=e=>{if(joy&&e.pointerId==joy.id){joy=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none'}if(look&&e.pointerId==look.id)look=null};
 onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyQ')toggle();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
 
 
@@ -365,7 +373,7 @@ let menu=false;const SKINS={Snow:null,'Cotton Candy':0xff9fd0,Midnight:0x55557a,
 let cfg={vol:1,sens:1,skin:'Snow'};try{Object.assign(cfg,JSON.parse(localStorage.getItem('sr-cfg')))}catch{}
 const save=()=>{try{localStorage.setItem('sr-cfg',JSON.stringify(cfg))}catch{}};
 function skin(n){cfg.skin=n;save();me.body.traverse(o=>{if(o.isMesh&&o.material.name=='Material.001'){o.userData.base??=o.material.color.getHex();o.material.color.set(SKINS[n]??o.userData.base)}})}
-function openMenu(){if(me.dead)respawn();menu=true;joy=look=null;move={x:0,y:0};$('joy').style.display='none';document.body.classList.add('menu')}
+function openMenu(){if(me.dead)respawn();menu=true;joy=look=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none';document.body.classList.add('menu')}
 function closeMenu(){menu=false;C.clearViewOffset();document.body.classList.remove('menu')}
 function menuCam(t){
   const w=innerWidth,h=innerHeight;w>h?C.setViewOffset(w,h,-w*.2,0,w,h):C.setViewOffset(w,h,0,h*.22,w,h);
@@ -439,6 +447,56 @@ function step(dt,t){
   $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
   for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
 }
+// ---- button layout editor: move, resize, copy (max 2 per button) ----
+const IDS=['fire','jump','rel','sw','view','ko','mb'],MAX=2;
+const base=Object.fromEntries([...IDS,'joy'].map(id=>[id,$(id).style.cssText]));
+let sel=null,grab=null;
+function put(el,p){Object.assign(el.style,{left:p.x*innerWidth+'px',top:p.y*innerHeight+'px',right:'auto',bottom:'auto',margin:0,transform:`translate(-50%,-50%) scale(${p.s})`})}
+function spot(el){const r=el.getBoundingClientRect();return{x:(r.left+r.width/2)/innerWidth,y:(r.top+r.height/2)/innerHeight,s:+el.dataset.s||1}}
+function applyLayout(){
+  document.querySelectorAll('.copy').forEach(e=>e.remove());sel=null;
+  for(const id of[...IDS,'joy']){
+    const main=$(id),list=cfg.layout?.[id];main.classList.add('ctl');main.dataset.k=id;main.style.cssText=base[id];main.dataset.s=1;main.classList.remove('sel');
+    (list||[]).slice(0,id=='joy'?1:MAX).forEach((p,i)=>{
+      const el=i?addCopy(id):main;el.dataset.s=p.s;if(id=='joy')el.style.display='block';put(el,p)});
+  }
+}
+function addCopy(id){const m=$(id),c=m.cloneNode(true);c.removeAttribute('id');c.classList.add('copy');c.classList.remove('sel');c.onpointerdown=m.onpointerdown;m.after(c);return c}
+const all=id=>[...document.querySelectorAll(`.ctl[data-k="${id}"]`)];
+function store(id){cfg.layout??={};cfg.layout[id]=all(id).map(spot);save()}
+function select(el){sel?.classList.remove('sel');sel=el;el?.classList.add('sel');
+  const b=n=>$('ed').querySelector(`[data-e="${n}"]`),k=el?.dataset.k;
+  b('minus').disabled=b('plus').disabled=!el;
+  b('copy').disabled=!el||k=='joy'||all(k).length>=MAX;
+  b('del').disabled=!el?.classList.contains('copy');}
+function editLayout(){
+  $('back').click();document.body.classList.remove('menu');document.body.classList.add('edit');
+  applyLayout();showJoy();
+}
+addEventListener('pointerdown',e=>{
+  if(!document.body.classList.contains('edit'))return;
+  const el=e.target.closest?.('.ctl');if(e.target.closest?.('#ed'))return;
+  e.stopPropagation();e.preventDefault();select(el);
+  if(el){const p=spot(el);grab={el,id:e.pointerId,dx:p.x*innerWidth-e.clientX,dy:p.y*innerHeight-e.clientY}}
+},true);
+addEventListener('pointermove',e=>{if(!grab||e.pointerId!=grab.id)return;
+  const c=T.MathUtils.clamp;put(grab.el,{x:c((e.clientX+grab.dx)/innerWidth,.03,.97),y:c((e.clientY+grab.dy)/innerHeight,.05,.95),s:+grab.el.dataset.s});grab.moved=true});
+addEventListener('pointerup',()=>{if(grab?.moved)store(grab.el.dataset.k);grab=null});
+addEventListener('pointercancel',()=>grab=null);
+$('ed').onclick=e=>{
+  const act=e.target.dataset.e,k=sel?.dataset.k;if(!act)return;
+  if(act=='done'){document.body.classList.remove('edit');select(null);applyLayout();openMenu();return}
+  if(act=='reset'){delete cfg.layout;save();applyLayout();showJoy();return}
+  if(!sel)return;
+  if(act=='plus'||act=='minus'){const p=spot(sel);p.s=T.MathUtils.clamp(p.s+(act=='plus'?.15:-.15),.55,1.9);sel.dataset.s=p.s;put(sel,p);store(k)}
+  if(act=='copy'&&k!='joy'&&all(k).length<MAX){const p=spot(sel),c=addCopy(k);c.dataset.s=p.s;put(c,{x:p.x>.5?p.x-.1:p.x+.1,y:p.y,s:p.s});store(k);select(c)}
+  if(act=='del'&&sel.classList.contains('copy')){sel.remove();select(null);store(k)}
+};
+function showJoy(){if(!cfg.layout?.joy){$('joy').style.display='block';put($('joy'),{x:.14,y:.72,s:1})}select(null)}
+addEventListener('resize',()=>{const on=document.body.classList.contains('edit');applyLayout();if(on)showJoy()});
+applyLayout();
+const openSettings=$('opts').onclick;
+$('opts').onclick=()=>{openSettings();const b=document.createElement('button');b.textContent='تعديل الأزرار';b.style.cssText='max-width:260px;margin:10px auto;display:block';b.onclick=editLayout;$('back').before(b)};
 try{
   const L=new GLTFLoader(),load=f=>L.loadAsync(URLS[f]).then(g=>g.scene);
   const [m,h,w,fl,sl]=await Promise.all([load('map.glb'),load('mckenzie.glb'),load('bow.glb'),load('flare_gun.glb'),load('shell.glb')]);
