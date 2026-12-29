@@ -3,7 +3,7 @@
 <style>
 body{margin:0;overflow:hidden;background:#7fd4ff;font:bold 20px sans-serif;color:#fff;touch-action:none;user-select:none;text-shadow:2px 2px #3a1d0f}
 canvas{display:block}div,button{position:fixed}
-#x{left:50%;top:50%;transform:translate(-50%,-50%);white-space:pre;font-size:34px;pointer-events:none;transition:font-size .15s}
+#x{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible;fill:none;filter:drop-shadow(0 0 1px #fff)}#x *{vector-effect:non-scaling-stroke}
 button{width:84px;height:84px;border-radius:50%;border:4px solid #3a1d0f;background:#ffb02ecc;color:#3a1d0f;font:bold 18px sans-serif;touch-action:none}
 #hud{left:14px;top:10px}#by{left:10px;bottom:4px;font-size:12px}
 #joy{width:110px;height:110px;border:4px solid #fff8;border-radius:50%;display:none;pointer-events:none}
@@ -38,7 +38,7 @@ body.menu #menu{display:block;z-index:5}#menu div{position:static}
 <div id="menu"><div id="side"><h1>SHELLS<br>RIOT</h1><button id="play">PLAY</button><button id="shop">SHOP</button><button id="opts">SETTINGS</button><button id="quit">EXIT GAME</button></div><div id="pane"></div></div>
 <div id="bye"><h1>See you, partner!</h1><p>You can close this tab now.</p><button id="again" style="max-width:240px">BACK</button></div>
 <button id="mb" style="right:206px;top:10px">MENU</button>
-<div id="x">(  )</div><div id="hud">loading…</div><div id="joy"></div>
+<svg id="x" viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="50" r="36" stroke="#141414" stroke-width="3"/><path d="M50 0V24M50 76V100M0 50H24M76 50H100" stroke="#e0141c" stroke-width="5"/></svg><div id="hud">loading…</div><div id="joy"></div>
 <button id="fire" style="right:24px;bottom:90px">FIRE</button><button id="jump" style="right:128px;bottom:24px">JUMP</button>
 <button id="rel" style="right:24px;bottom:196px">⟳</button><button id="view" style="right:14px;top:10px">VIEW</button>
 <button id="res" style="left:50%;top:65%;width:180px;margin-left:-90px;border-radius:14px;display:none">Respawn</button><button id="ko" style="right:110px;top:10px">KO</button><div id="by">Made by Pablo with love MP001293 ✌</div>
@@ -61,7 +61,7 @@ let URLS;try{URLS=await loadAssets()}catch(e){fail(e);throw e}
 const sfx={};for(const n of['shot','reload','pump'])sfx[n]=new Audio(URLS[n+'.mp3']);
 const play=n=>{const s=sfx[n].cloneNode();s.volume=cfg.vol;s.play().catch(()=>{})};
 // per-weapon stats
-const WEAPON={name:'bow',pellets:10,shells:2,spread:.14,push:4,reload:1.4};
+const WEAPON={name:'bow',pellets:10,shells:2,spreadNear:.08,spreadFar:.18,push:4,reload:1.4};
 const HEAD_UP=.14,HEAD_R=.23,oct=new Octree(),puffs=[],actors=[];
 let lib,yaw=0,pitch=0,fps=true,ammo=WEAPON.shells,busy=0,kick=0,me,box,eyeH=1.4,template,gunModel,score=0;
 const spawn=V();
@@ -236,6 +236,15 @@ function reload(){if(busy>0||ammo==WEAPON.shells||!me||me.dead)return;busy=WEAPO
 // damage by distance in metres: 1m kills, 2m medium, after 5m wound only
 const HEAD_RANGE=5,CURVE=[[1,100],[2,50],[5,20],[12,5]];
 function damage(d){if(d<=1)return 100;for(let i=1;i<CURVE.length;i++){const [a,x]=CURVE[i-1],[b,y]=CURVE[i];if(d<=b)return x+(y-x)*(d-a)/(b-a)}return 5}
+// spread follows what you look at: tight up close (<=2m), wide far away (>=15m)
+let spread=.14;
+function aimSpread(){
+  const ray=new T.Ray(C.position,C.getWorldDirection(V())),wall=oct.rayIntersect(ray),q=V();
+  let d=wall?wall.distance:60;
+  for(const a of actors){if(a==me||a.dead)continue;
+    if(ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)d=Math.min(d,q.distanceTo(C.position))}
+  return T.MathUtils.mapLinear(T.MathUtils.clamp(d,2,15),2,15,WEAPON.spreadNear,WEAPON.spreadFar);
+}
 function fire(){
   if(busy>0||!me||me.dead)return;if(!ammo)return reload();
   ammo--;busy=.35;me.kv+=16;play('shot');
@@ -243,7 +252,7 @@ function fire(){
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
   const hits=new Map();
   for(let i=0;i<WEAPON.pellets;i++){
-    const s=WEAPON.spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
+    const s=spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
     let far=wall?wall.distance:60,got=null,point=V(),head=false;
     for(const a of actors){if(a==me||a.dead)continue;
       const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),onHead=c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
@@ -343,7 +352,10 @@ function step(dt,t){
     if(fps){C.position.add(V(0,.04,-.04).applyQuaternion(me.root.quaternion));me.bones.head.scale.setScalar(.001)}
     else{const off=V(.7,.3,2.6).applyQuaternion(aimQ),len=off.length(),h=oct.rayIntersect(new T.Ray(C.position.clone(),off.clone().normalize()));C.position.addScaledVector(off.normalize(),h&&h.distance<len?Math.max(.2,h.distance-.2):len)}
   }
-  kick=Math.max(0,me.kick);busy-=dt;$('x').style.fontSize=34+kick*40+'px';$('x').style.display=me.dead?'none':'';
+  kick=Math.max(0,me.kick);busy-=dt;if(!menu&&!me.dead)spread+=(aimSpread()-spread)*Math.min(1,dt*10);
+  // ring radius on screen = pellet spread (36 of the 100 viewBox units)
+  const ring=spread/2/Math.tan(T.MathUtils.degToRad(C.fov/2))*innerHeight/2,px=ring*100/36+kick*40;
+  $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
   for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
 }
 try{

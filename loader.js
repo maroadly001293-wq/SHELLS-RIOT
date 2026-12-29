@@ -21,7 +21,7 @@ async function remoteList(){
   try{
     const r=await fetch(`https://api.github.com/repos/${REPO}/git/trees/${BRANCH}?recursive=1`,{cache:'no-store',signal:AbortSignal.timeout(6000)});
     if(!r.ok)return null;
-    return (await r.json()).tree.filter(f=>f.type=='blob'&&ASSET.test(f.path)).map(f=>({path:f.path,sha:f.sha,size:f.size}));
+    return (await r.json()).tree.filter(f=>f.type=='blob'&&ASSET.test(f.path)&&!f.path.startsWith('ref/')).map(f=>({path:f.path,sha:f.sha,size:f.size}));
   }catch{return null}
 }
 async function download(f,onBytes){
