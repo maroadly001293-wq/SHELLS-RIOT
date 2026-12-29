@@ -40,6 +40,7 @@ body.menu #menu{display:block;z-index:5}#menu div{position:static}
 <button id="mb" style="right:206px;top:10px">MENU</button>
 <svg id="x" viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="50" r="36" stroke="#141414" stroke-width="3"/><path d="M50 0V24M50 76V100M0 50H24M76 50H100" stroke="#e0141c" stroke-width="5"/></svg><div id="hud">loading…</div><div id="joy"></div>
 <button id="fire" style="right:24px;bottom:90px">FIRE</button><button id="jump" style="right:128px;bottom:24px">JUMP</button>
+<button id="sw" style="right:128px;bottom:136px">⇄</button>
 <button id="rel" style="right:24px;bottom:196px">⟳</button><button id="view" style="right:14px;top:10px">VIEW</button>
 <button id="res" style="left:50%;top:65%;width:180px;margin-left:-90px;border-radius:14px;display:none">Respawn</button><button id="ko" style="right:110px;top:10px">KO</button><div id="by">Made by Pablo with love MP001293 ✌</div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -80,7 +81,7 @@ function fixGun(m){ // auto-orient the gun: muzzle forward
   const g=new T.Group();g.add(inner);inner.scale.setScalar(.85/s[a]);inner.position.set(0,0,0);return g;
 }
 
-const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${WEAPON.name} ${'●'.repeat(ammo)}${'○'.repeat(WEAPON.shells-ammo)}   💥 ${score}`;
+const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${me.wep=='flare'?'flare-gun '+(me.ft>=0?'○':'●')+' ∞':WEAPON.name+' '+'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo)}   💥 ${score}`;
 function puff(p,color,n){for(let i=0;i<n;i++){const m=new T.Mesh(new T.SphereGeometry(.07,6,4),new T.MeshBasicMaterial({color}));m.position.copy(p);m.v=V(rnd(7),rnd(7),rnd(7));m.t=.4;S.add(m);puffs.push(m)}}
 
 // ---- Rainbow juice, paw prints, comic damage numbers ----
@@ -136,7 +137,9 @@ function actor(){
   for(const c of lib.animations){const x=a.mix.clipAction(c);x.play();x.setEffectiveWeight(c.name=='Idle_Loop'?1:0);a.act[c.name]=x}
   a.src.traverse(o=>a.sb[o.name]=o);
   a.gun=gunModel.clone();a.kick=a.kv=a.run=a.lift=0;a.rel=-1;a.sh=new T.Group();a.sh.visible=false;S.add(a.sh);
-  for(const x of[-.02,.02]){const c=new T.Mesh(new T.CylinderGeometry(.018,.018,.075,10),new T.MeshToonMaterial({color:0xd8262c}));c.rotation.x=Math.PI/2;c.position.x=x;a.sh.add(c)}S.add(a.gun);actors.push(a);return a;
+  for(const x of[-.022,.022]){const c=shellMesh(.085);c.position.x=x;a.sh.add(c)}S.add(a.gun);
+  a.wep='bow';a.ft=-1;a.guns={bow:a.gun,flare:flareModel.clone()};a.wreck=wreckModel.clone();a.big=shellMesh(.17);
+  for(const o of[a.guns.flare,a.wreck,a.big]){o.visible=false;S.add(o)}actors.push(a);return a;
 }
 const at=(a,n)=>{a.bones[n].updateWorldMatrix(true,false);return a.bones[n].getWorldPosition(V())};
 function aimW(a,n,c,dir){
@@ -192,6 +195,22 @@ function pose(a,dt){
   let left=fore;for(let n=1;n<keys_.length;n++)if(u>=keys_[n-1][0]&&u<=keys_[n][0]){left=keys_[n-1][1].clone().lerp(keys_[n][1],sm(u,keys_[n-1][0],keys_[n][0]));break}
   a.sh.visible=u>.42&&u<.7;a.sh.position.copy(left).add(V(0,.04,0));a.sh.quaternion.copy(gq);
   if(a.rel>=0&&!a.ejected&&u>.16){a.ejected=1;puff(breech,0xcc2222,2)}
+  a.big.visible=false;
+  if(a.wep=='flare'){
+    if(a.ft>=0){a.ft+=dt;if(a.ft>1.8){a.ft=-1;if(a==me)setTimeout(hud,50)}}
+    const f=a.ft<0?9:a.ft,draw=1-sm(f,.5,.9),open=sm(f,.8,1)*(1-sm(f,1.5,1.75)),swing=f<.55?Math.sin(cl((f-.2)/.35,0,1)*Math.PI):0;
+    const fq=gq.clone().multiply(Q().setFromEuler(new T.Euler(f<.5?-swing*1.1:-draw*1.2-open*.7,0,open*.5)));
+    const hand=grip.clone().add(V(f<.2?rnd(.04):0,swing*.12-(f<.5?0:draw*.45),-swing*.3).applyQuaternion(aimQ));
+    const place_=o=>{o.quaternion.copy(fq);o.position.copy(hand).sub(GRIP.clone().applyQuaternion(fq))};
+    place_(a.gun);place_(a.wreck);
+    a.wreck.visible=a.ft>=0&&f<.38;a.gun.visible=f>=.5;
+    if(a==me&&f>=.38&&f<9&&!a.thrown){a.thrown=1;a.wreck.updateMatrixWorld(true);throwWreck()}
+    const holdL=onGun(V()).copy(GRIP).add(V(-.03,-.05,0)).applyQuaternion(fq).add(a.gun.position);
+    const br=MUZ().add(V(0,0,.22)).applyQuaternion(fq).add(a.gun.position);
+    left=f<.8||f>1.75?holdL:f<1.05?holdL.lerp(pouch,sm(f,.8,1.05)):f<1.45?pouch.clone().lerp(br,sm(f,1.1,1.45)):br.lerp(holdL,sm(f,1.5,1.75));
+    a.big.visible=f>1.05&&f<1.48;a.big.position.copy(left).add(V(0,.05,0));a.big.quaternion.copy(fq);
+    grip.copy(hand);
+  }
   reach(a,'r',grip.clone(),rt.clone().add(V(0,-1,0)));
   reach(a,'l',left.clone(),rt.clone().negate().add(V(0,-1,0)));
 }
@@ -205,7 +224,7 @@ function die(a,push){
   const old={};for(const n in p)old[n]=p[n].clone().addScaledVector(push,-1/60).add(V(rnd(.04),rnd(.04),rnd(.04)));
   reset(a);a.root.position.set(0,0,0);a.root.quaternion.identity();a.root.updateMatrixWorld(true);
   const r={};for(const n in a.bones)r[n]=at(a,n);
-  a.rag={p,old,len:LINKS.map(([i,j])=>p[i].distanceTo(p[j])),base:frame(r).invert(),hip:r.pelvis};a.gun.visible=false;
+  a.wreck.visible=a.big.visible=false;a.rag={p,old,len:LINKS.map(([i,j])=>p[i].distanceTo(p[j])),base:frame(r).invert(),hip:r.pelvis};a.gun.visible=false;
 }
 function ragdoll(a,dt){
   const g=a.rag,p=g.p;
@@ -220,7 +239,7 @@ function hurt(a,d,push=V(0,2,0)){
   if(a.hp<=0){die(a,a.v);if(a==me){$('res').style.display='block'}else{score++}}hud();
 }
 function place(a,away){
-  a.p.copy(spawn);a.ink=0;if(away){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.gun.visible=true;a.yaw=rnd(6);
+  a.p.copy(spawn);a.ink=0;if(away){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.gun.visible=true;a.wreck.visible=false;a.ft=-1;a.yaw=rnd(6);
 }
 function respawn(){place(me);ammo=WEAPON.shells;busy=0;$('res').style.display='none';hud()}
 function move3(a,dt){
@@ -232,7 +251,7 @@ function move3(a,dt){
   a.p.set(cap.start.x,cap.start.y-.3,cap.start.z);
   if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z)hurt(a,999,V());
 }
-function reload(){if(busy>0||ammo==WEAPON.shells||!me||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{ammo=WEAPON.shells;play('pump');hud()},1100)}
+function reload(){if(me?.wep=='flare'||busy>0||ammo==WEAPON.shells||!me||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{ammo=WEAPON.shells;play('pump');hud()},1100)}
 // damage by distance in metres: 1m kills, 2m medium, after 5m wound only
 const HEAD_RANGE=5,CURVE=[[1,100],[2,50],[5,20],[12,5]];
 function damage(d){if(d<=1)return 100;for(let i=1;i<CURVE.length;i++){const [a,x]=CURVE[i-1],[b,y]=CURVE[i];if(d<=b)return x+(y-x)*(d-a)/(b-a)}return 5}
@@ -245,8 +264,64 @@ function aimSpread(){
     if(ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)d=Math.min(d,q.distanceTo(C.position))}
   return T.MathUtils.mapLinear(T.MathUtils.clamp(d,2,15),2,15,WEAPON.spreadNear,WEAPON.spreadFar);
 }
+// ---- flare-gun: blows up on every shot ----
+let shellModel,flareModel,wreckModel;const debris=[];
+const MUZ=()=>GRIP.clone().add(V(0,.17,-.37));
+function fit(obj,pivot,k,q){const g=new T.Group(),w=new T.Group();obj.position.sub(pivot);w.add(obj);w.scale.setScalar(k);w.quaternion.copy(q);g.add(w);return g}
+function makeFlare(scene){
+  const k=.42/405,turn=Q().setFromAxisAngle(UP,-Math.PI/2),make=m=>{const g=fit(m,V(30,80,-292),k,turn);g.children[0].position.copy(GRIP);const o=new T.Group();o.add(g);return o};
+  flareModel=make(scene.clone(true));
+  const bad=scene.clone(true);bad.updateMatrixWorld(true);
+  bad.traverse(o=>{if(!o.isMesh)return;o.geometry=o.geometry.clone();const p=o.geometry.attributes.position,v=V(),inv=o.matrixWorld.clone().invert();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
+      if(v.x<-110){v.x=-110+Math.sin(v.y*.11+v.z*.3)*45}           // barrel is gone, jagged edge
+      v.x+=Math.sin(v.y*.07)*16;v.y+=Math.sin(v.x*.05+v.z*.2)*18;v.z+=Math.sin(v.x*.09)*14;
+      v.applyMatrix4(inv);p.setXYZ(i,v.x,v.y,v.z)}
+    o.geometry.computeVertexNormals();o.material=o.material.clone();o.material.color.multiplyScalar(.28)});
+  wreckModel=make(bad);
+}
+const shellMesh=len=>fit(shellModel.clone(true),V(),len/1.25,Q().setFromUnitVectors(V(.76,0,-.65).normalize(),V(0,0,-1)));
+function equip(a,w){
+  a.gun.visible=false;a.wreck.visible=false;a.wep=w;a.gun=a.guns[w];a.gun.visible=true;a.ft=a.rel=-1;busy=.35;
+  $('x').innerHTML=w=='flare'?'<circle cx="50" cy="50" r="34" stroke="#141414" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#e0141c"/><path d="M50 4V30M50 70V96M4 50H30M70 50H96" stroke="#e0141c" stroke-width="7"/>':BOW_X;
+  hud();
+}
+function fireFlare(){
+  busy=1.8;me.ft=0;me.thrown=0;me.kv+=30;play('shot');play('pump');
+  const dir=C.getWorldDirection(V()),from=C.position.clone(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
+  for(const c of[0xffffff,0xffd23a,0xff5a1f,0xd8262c,0x555555])puff(mz,c,7);
+  // blast jump: shooting a near surface launches you the opposite way
+  if(wall&&wall.distance<3.2){me.v.addScaledVector(dir,-16);if(dir.y<-.5)me.v.y=-dir.y*16;me.ground=false;puff(wall.position,0xff8c00,14)}
+  else me.v.addScaledVector(dir,-5);
+  for(const a of actors){if(a==me||a.dead)continue;
+    const to=a.p.clone().add(V(0,eyeH*.6,0)).sub(from),d=to.length();to.normalize();
+    if(d>3.5||to.dot(dir)<.85||(wall&&wall.distance<d-.6))continue;
+    const n=Math.round(d<=2?100:T.MathUtils.mapLinear(d,2,3.5,90,40)),pt=at(a,'spine_03');
+    popup(pt,String(n),'#ff5a1f',.5);juice(pt,dir,30);hurt(a,n,dir.clone().multiplyScalar(8).add(V(0,4,0)));
+  }
+  me.wreck.visible=true;me.gun.visible=false;hud();
+}
+function throwWreck(){
+  const m=wreckModel.clone(),dir=C.getWorldDirection(V()),p=me.wreck.localToWorld(GRIP.clone());
+  m.children[0].position.copy(GRIP).negate();const g=new T.Group();g.add(m);g.position.copy(p);S.add(g);
+  debris.push({g,v:dir.multiplyScalar(17).add(V(0,2.5,0)),t:0,bounced:false,hit:false});me.wreck.visible=false;
+}
+function flyDebris(dt){
+  for(let i=debris.length;i--;){const d=debris[i];d.t+=dt;
+    for(let n=0;n<3;n++){const h=dt/3;d.v.y-=20*h;d.g.position.addScaledVector(d.v,h);
+      const c=oct.sphereIntersect(new T.Sphere(d.g.position,.14));
+      if(c){d.g.position.addScaledVector(c.normal,c.depth);const into=d.v.dot(c.normal);if(into<0){d.v.addScaledVector(c.normal,-1.4*into).multiplyScalar(.7);d.bounced=true}}
+      if(!d.hit&&d.v.length()>3)for(const a of actors){if(a.dead||(a==me&&!d.bounced))continue;
+        if(new T.Line3(a.p.clone().add(V(0,.2,0)),a.p.clone().add(V(0,eyeH,0))).closestPointToPoint(d.g.position,true,V()).distanceTo(d.g.position)<.45){
+          const dmg=5+Math.floor(Math.random()*11);popup(d.g.position.clone(),String(dmg),'#ffffff',.35);
+          hurt(a,dmg,d.v.clone().multiplyScalar(.15));d.v.multiplyScalar(-.3);d.hit=true;break}}
+    }
+    d.g.rotation.x+=d.v.length()*dt*1.5;d.g.rotation.z+=d.v.length()*dt;
+    if(d.t>4){S.remove(d.g);debris.splice(i,1)}
+  }
+}
 function fire(){
-  if(busy>0||!me||me.dead)return;if(!ammo)return reload();
+  if(busy>0||!me||me.dead)return;if(me.wep=='flare')return fireFlare();if(!ammo)return reload();
   ammo--;busy=.35;me.kv+=16;play('shot');
   const dir=C.getWorldDirection(V()),from=C.position.clone();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
@@ -273,7 +348,9 @@ function fire(){
 }
 const jump=()=>{if(me&&me.ground&&!me.dead)me.v.y=8};
 let move={x:0,y:0},look,joy;const keys={};
-for(const [id,f] of[['fire',fire],['jump',jump],['rel',reload],['view',()=>fps=!fps],['res',()=>respawn()],['ko',()=>{if(!me.dead){juice(at(me,'spine_03'),V(),40);hurt(me,999)}}]])$(id).onpointerdown=e=>{e.stopPropagation();f()};
+const BOW_X=$('x').innerHTML;
+const toggle=()=>{if(me&&!me.dead&&busy<=0)equip(me,me.wep=='bow'?'flare':'bow')};
+for(const [id,f] of[['sw',toggle],['fire',fire],['jump',jump],['rel',reload],['view',()=>fps=!fps],['res',()=>respawn()],['ko',()=>{if(!me.dead){juice(at(me,'spine_03'),V(),40);hurt(me,999)}}]])$(id).onpointerdown=e=>{e.stopPropagation();f()};
 R.domElement.onpointerdown=e=>{
   if(e.clientX<innerWidth/2&&!joy){joy={id:e.pointerId,x:e.clientX,y:e.clientY};Object.assign($('joy').style,{display:'block',left:joy.x-59+'px',top:joy.y-59+'px'})}
   else{look={id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType=='mouse')fire()}};
@@ -281,7 +358,7 @@ onpointermove=e=>{
   if(joy&&e.pointerId==joy.id){move.x=T.MathUtils.clamp((e.clientX-joy.x)/55,-1,1);move.y=T.MathUtils.clamp((e.clientY-joy.y)/55,-1,1)}
   if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*.006*cfg.sens;pitch=T.MathUtils.clamp(pitch-(e.clientY-look.y)*.005*cfg.sens,-1.45,1.3);look.x=e.clientX;look.y=e.clientY}};
 onpointerup=onpointercancel=e=>{if(joy&&e.pointerId==joy.id){joy=null;move={x:0,y:0};$('joy').style.display='none'}if(look&&e.pointerId==look.id)look=null};
-onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
+onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyQ')toggle();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
 
 
 let menu=false;const SKINS={Snow:null,'Cotton Candy':0xff9fd0,Midnight:0x55557a,Golden:0xffc83d};
@@ -302,8 +379,9 @@ function shop(next){
   tab=next;const on=c=>c?'on':'';
   pane(`<div class="row"><button data-t="chars" class="${on(tab=='chars')}">CHARACTERS</button><button data-t="guns" class="${on(tab=='guns')}">WEAPONS</button></div>`+(tab=='chars'
     ?'<h2>McKenzie</h2><p>Fur color</p><div class="row">'+Object.keys(SKINS).map(n=>`<button data-s="${n}" class="${on(n==cfg.skin)}">${n}</button>`).join('')+'</div>'
-    :'<h2>bow</h2><p>2 shells<br>1 m: one-shot<br>2 m: medium damage<br>Headshots up to 5 m</p><div class="row"><button class="on">EQUIPPED</button></div>')+'<p>Drag the character to turn it</p>',true);
+    :'<div class="row"><button data-w="bow" class="'+on(me.wep=='bow')+'">bow</button><button data-w="flare" class="'+on(me.wep=='flare')+'">flare-gun</button></div><p>'+(me.wep=='bow'?'2 shells<br>1 m: one-shot<br>Headshots up to 5 m':'Very short range<br>Explodes every shot<br>Shoot the floor to fly')+'</p>')+'<p>Drag the character to turn it</p>',true);
   for(const b of $('pane').querySelectorAll('[data-t]'))b.onclick=()=>shop(b.dataset.t);
+  for(const b of $('pane').querySelectorAll('[data-w]'))b.onclick=()=>{equip(me,b.dataset.w);shop(tab)};
   for(const b of $('pane').querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);shop(tab)};
 }
 $('menu').onpointerdown=e=>{if(tab&&e.target==$('menu'))drag=e.clientX};
@@ -343,7 +421,7 @@ function step(dt,t){
     else{a.v.x*=1-dt*4;a.v.z*=1-dt*4}
     move3(a,dt);if(!a.dead){pose(a,dt);walkPaint(a)}
   }
-  effects(dt);
+  effects(dt);flyDebris(dt);
   const aimQ=Q().setFromEuler(new T.Euler(pitch+kick*.05,yaw,0,'YXZ'));C.quaternion.copy(aimQ);
   if(menu)menuCam(t);
   else if(me.dead){const c=me.rag.p.pelvis;C.position.copy(c).add(V(Math.sin(me.dead*.4)*3,1.8,Math.cos(me.dead*.4)*3));C.lookAt(c)}
@@ -354,13 +432,17 @@ function step(dt,t){
   }
   kick=Math.max(0,me.kick);busy-=dt;if(!menu&&!me.dead)spread+=(aimSpread()-spread)*Math.min(1,dt*10);
   // ring radius on screen = pellet spread (36 of the 100 viewBox units)
-  const ring=spread/2/Math.tan(T.MathUtils.degToRad(C.fov/2))*innerHeight/2,px=ring*100/36+kick*40;
+  let ring=spread/2/Math.tan(T.MathUtils.degToRad(C.fov/2))*innerHeight/2,px=ring*100/36+kick*40;
+  const flare=me.wep=='flare';if(flare)px=54+kick*40;
+  // flare-gun: crosshair fades when the target is out of blast range
+  $('x').style.opacity=flare&&spread>WEAPON.spreadNear+.015?.4:1;
   $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
   for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
 }
 try{
   const L=new GLTFLoader(),load=f=>L.loadAsync(URLS[f]).then(g=>g.scene);
-  const [m,h,w]=await Promise.all([load('map.glb'),load('mckenzie.glb'),load('bow.glb')]);
+  const [m,h,w,fl,sl]=await Promise.all([load('map.glb'),load('mckenzie.glb'),load('bow.glb'),load('flare_gun.glb'),load('shell.glb')]);
+  shellModel=sl;
   lib=await L.loadAsync(URLS['anims.glb']);lib.scene.updateMatrixWorld(true);lib.hip=lib.scene.getObjectByName('DEF-hips').getWorldPosition(V()).y;
   box=new T.Box3().setFromObject(m);const s=box.getSize(V());m.scale.multiplyScalar(55/Math.max(s.x,s.z));
   box.setFromObject(m);const c=box.getCenter(V());m.position.sub(V(c.x,box.min.y,c.z));m.updateMatrixWorld(true);S.add(m);oct.fromGraphNode(m);box.setFromObject(m);
@@ -384,7 +466,7 @@ try{
   }
   const fwd=UP.clone().cross(W('hand_r').sub(W('hand_l')).setY(0)).normalize(),low=Math.min(W('foot_l').y,W('foot_r').y),tall=W('head').y-low,k=1.3/tall;
   template=new T.Group();const turn=new T.Group();h.position.y-=low-tall*.05;turn.add(h);turn.scale.setScalar(k);turn.rotation.y=Math.PI-Math.atan2(fwd.x,fwd.z);template.add(turn);
-  eyeH=1.3+1.3*.05+.08;gunModel=fixGun(w);
+  eyeH=1.3+1.3*.05+.08;gunModel=fixGun(w);makeFlare(fl);
   me=actor();place(me);for(let i=0;i<3;i++)place(actor(),true);hud();
   let last=performance.now();
   R.setAnimationLoop(now=>{const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;step(dt,now/1000);R.render(S,C)});
