@@ -9,10 +9,10 @@ function ai(a,dt){
   if(a.think<=0){a.think=.6+Math.random()*1.2;a.side=Math.random()<.5?-1:1;a.head=rnd(6.3);if(sees&&a.ground&&Math.random()<.2)a.v.y=7}
   let dir,speed=2.2,loot=null;if(!a.has)for(const i of items)if(!loot||a.p.distanceTo(i.g.position)<a.p.distanceTo(loot))loot=i.g.position;
   if(loot){dir=V(loot.x-a.p.x,0,loot.z-a.p.z).normalize();speed=3.6;a.yaw=Math.atan2(-dir.x,-dir.z)}
-  else if(sees&&a.has){const f=V(to.x,0,to.z).normalize(),s=V(-f.z,0,f.x).multiplyScalar(a.side),go=a.hp<40?-1:d>3.5?1:d<1.8?-.6:0;
+  else if(sees&&a.has){const f=V(to.x,0,to.z).normalize(),s=V(-f.z,0,f.x).multiplyScalar(a.side),fl=a.wep=='flare',go=a.hp<40?-1:d>(fl?2.4:3.5)?1:d<(fl?1.2:1.8)?-.6:0;
     dir=f.clone().multiplyScalar(go).addScaledVector(s,go?.4:1).normalize();speed=3.4;a.yaw=Math.atan2(-to.x,-to.z);
-    if(d<(a.wep=='slug'?22:6)&&a.cool<=0&&foe.safe<=0&&!(a.daze>0)){const big=a.wep=='slug';if(--a.ammo<0)return lose(a);a.cool=(big?3.5:1.8)+Math.random()*1.4;a.kv+=big?30:16;big?boom(a):play('shot');puff(a.gun.localToWorld(V(0,0,-.55)),0xffd23a,5);
-      if(Math.random()<(big?.4:.65)){const n=Math.round(big?slugDamage(len):damage(len)*.5);popup(foe.p.clone().add(V(0,1,0)).addScaledVector(f,-.5),String(n),'#ff5555',.3);hurt(foe,n,f.clone().multiplyScalar(-2),a)}}
+    if(d<(a.wep=='slug'?22:fl?3.2:6)&&a.cool<=0&&foe.safe<=0&&!(a.daze>0)){const big=a.wep=='slug';if(fl)a.ft=0;a.cool=(big?3.5:1.8)+Math.random()*1.4;a.kv+=big?30:16;big?boom(a):play('shot');puff(a.gun.localToWorld(V(0,0,-.55)),0xffd23a,5);
+      if(Math.random()<(big?.4:.65)){const n=Math.round(big?slugDamage(len):fl?45:damage(len)*.5);popup(foe.p.clone().add(V(0,1,0)).addScaledVector(f,-.5),String(n),'#ff5555',.3);hurt(foe,n,f.clone().multiplyScalar(fl?7:-2),a,a.wep)}}
   }else{a.cool=Math.max(a.cool,.7);dir=V(-Math.sin(a.head||0),0,-Math.cos(a.head||0));if(team)dir.add(V(to.x,0,to.z).normalize()).normalize();a.yaw=Math.atan2(-dir.x,-dir.z)}
   const bump=oct.rayIntersect(new T.Ray(a.p.clone().add(V(0,.6,0)),dir));if(bump&&bump.distance<1)dir.applyAxisAngle(UP,a.side*1.6);
   const next=a.p.clone().addScaledVector(dir,1.2).add(V(0,1,0)),floor=oct.rayIntersect(new T.Ray(next,V(0,-1,0)));

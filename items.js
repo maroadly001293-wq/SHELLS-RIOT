@@ -1,6 +1,6 @@
 'use strict';
-// one weapon per life: limited ammo, throw it, loot the fallen
-const AMMO={bow:12,flare:4,slug:5},NAMES={bow:'bow',flare:'flare-gun',slug:'Peanut Slugger'},items=[];
+// one weapon per life: unlimited ammo, throw it, loot the fallen
+const AMMO={bow:Infinity,flare:Infinity,slug:Infinity},NAMES={bow:'bow',flare:'flare-gun',slug:'Peanut Slugger'},items=[];
 const FISTS={gun:[.17,-.27,-.4],size:1,r:{p:[.03,0,.06],rot:[0,0,0],curl:1.5,trig:1.5},l:{p:[-.34,0,.06],rot:[0,0,0],curl:1.5}};
 function give(a,w,n){
   a.gun.visible=a.wreck.visible=a.sh.visible=a.big.visible=false;a.gid=(a.gid||0)+1;
