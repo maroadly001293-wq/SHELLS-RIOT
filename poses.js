@@ -3,11 +3,7 @@
 // gun: grip position in front of the eyes (right, up, back). size: weapon scale.
 // p: wrist offset from the grip. rot: extra wrist rotation. curl/trig: finger bend.
 const POSE_VER=1;
-let POSES={
- bow:  {gun:[.12,-.19,-.39],size:1,   r:{p:[.035,-.01,.065],rot:[0,0,0],curl:1.15,trig:.55},l:{p:[-.05,-.045,-.07],rot:[0,0,0],curl:.95}},
- flare:{gun:[.11,-.17,-.42],size:1,   r:{p:[.035,-.005,.065],rot:[0,0,0],curl:1.2,trig:.5},l:{p:[-.045,-.08,.05],rot:[0,0,0],curl:.6}},
- slug: {gun:[.17,-.23,-.36],size:1.25,r:{p:[.04,-.02,.07],rot:[0,0,0],curl:1.15,trig:.55},l:{p:[-.06,-.05,-.38],rot:[0,0,0],curl:1}}
-};
+let POSES={"bow":{"gun":[0.205,-0.19,-0.425],"size":1,"r":{"p":[0.035,-0.01,0.065],"rot":[0,0,0],"curl":1.15,"trig":0.49},"l":{"p":[-0.02,0.055,-0.27],"rot":[-0.1,-0.01,-0.6],"curl":0.345}},"flare":{"gun":[0.11,-0.23,-0.42],"size":1,"r":{"p":[0.03,-0.005,0.065],"rot":[0,0,0],"curl":1.2,"trig":0.5},"l":{"p":[-0.03,-0.025,0.05],"rot":[0.24,0.065,-0.385],"curl":0.25}},"slug":{"gun":[0.165,-0.255,-0.38],"size":2,"r":{"p":[0.04,0.005,-0.025],"rot":[0,0,0],"curl":1.15,"trig":0.55},"l":{"p":[-0.055,-0.04,-0.6],"rot":[0,-0.025,-0.24],"curl":0.205}}};
 // wrist directions in gun space: [fingers, index-to-pinky]
 const HOLD={r:[[-.35,0,-1],[0,-1,0]],l:[[.75,.1,-.65],[.65,0,.75]]},HAND={},FING=[];
 const basis=(f,s)=>{const x=f.clone().normalize(),y=s.clone().addScaledVector(x,-s.dot(x)).normalize();return new T.Matrix4().makeBasis(x,y,x.clone().cross(y))};

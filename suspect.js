@@ -3,7 +3,7 @@
 let susModel,foamParts={},hiss;const foam=[],NOZ=V(.31,.69,-.05),SK=.75,MID=.83;
 function makeSus(a){
   const root=new T.Group(),model=susModel.clone(true);model.scale.setScalar(SK);model.position.y=-MID;model.rotation.y=Math.PI;root.add(model);S.add(root);
-  const get=n=>model.getObjectByName(n),hands=['hand_right','hand_left'].map(n=>{const g=new T.Group(),m=get(n);m.removeFromParent();m.position.set(0,0,0);g.add(m);g.scale.setScalar(SK*.8);S.add(g);return g});
+  const get=n=>model.getObjectByName(n),hands=['hand_left','hand_right'].map(n=>{const g=new T.Group(),m=get(n);m.removeFromParent();m.position.set(0,0,0);g.add(m);g.scale.setScalar(SK*.8);S.add(g);return g});
   return{root,model,hands,head:[get('helmet'),get('body_extinguisher'),get('knife')],thrust:get('foam_thrust'),emit:0,trail:a.p.clone(),hiss:0};
 }
 function setChar(a,on){
