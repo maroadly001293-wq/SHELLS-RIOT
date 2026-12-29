@@ -1,7 +1,7 @@
 
 const REPO='maroadly001293-wq/SHELLS-RIOT',BRANCH='main',CACHE='shells-riot-files';
 const ASSET=/\.(glb|gltf|bin|mp3|ogg|wav|png|jpe?g|webp|ktx2|json)$/i;
-const FALLBACK=['map.glb','mckenzie.glb','bow.glb','flare_gun.glb','shell.glb','anims.glb','compressed_suspect.glb','foam.glb','shot.mp3','reload.mp3','pump.mp3'];
+const FALLBACK=['map.glb','mckenzie.glb','bow.glb','flare_gun.glb','shell.glb','anims.glb','compressed_suspect.glb','foam.glb','ks23.glb','cqb.glb','shot.mp3','reload.mp3','pump.mp3'];
 const $=id=>document.getElementById(id);
 const key=p=>new URL('__files__/'+p,location.href).href;
 const MB=n=>(n/1048576).toFixed(1);
