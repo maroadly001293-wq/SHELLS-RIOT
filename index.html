@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>SHELLS RIOT</title>
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&display=swap" rel="stylesheet">
 <style>
 body{margin:0;overflow:hidden;background:#7fd4ff;font:bold 20px sans-serif;color:#fff;touch-action:none;user-select:none;text-shadow:2px 2px #3a1d0f}
 canvas{display:block}div,button{position:fixed}
@@ -6,7 +7,7 @@ canvas{display:block}div,button{position:fixed}
 button{width:84px;height:84px;border-radius:50%;border:4px solid #3a1d0f;background:#ffb02ecc;color:#3a1d0f;font:bold 18px sans-serif;touch-action:none}
 #hud{left:14px;top:10px}#by{left:10px;bottom:4px;font-size:12px}
 #joy{width:110px;height:110px;border:4px solid #fff8;border-radius:50%;display:none;pointer-events:none}
-#load{inset:0;z-index:9;background:radial-gradient(#ffcf5c,#e8641f);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+#load{inset:0;z-index:9;background:radial-gradient(#5a2d7a,#1d0d30);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
 #load div{position:static}#load h1{margin:0;font-size:clamp(34px,9vw,72px);transform:rotate(-3deg);text-shadow:4px 4px #3a1d0f}
 #guns{display:flex;gap:26px;align-items:flex-end}.sg{width:56px;height:140px;transform-origin:50% 100%;animation:dance .7s ease-in-out infinite alternate}
 .sg:nth-child(2){animation-delay:-.45s;animation-duration:.55s}.sg:nth-child(3){animation-delay:-.2s}
@@ -15,14 +16,25 @@ button{width:84px;height:84px;border-radius:50%;border:4px solid #3a1d0f;backgro
 #fill{height:100%;width:0;background:repeating-linear-gradient(45deg,#d8262c 0 14px,#ff5a3c 14px 28px);transition:width .2s}
 #msg{font-size:15px;padding:0 16px}
 #load button{position:static;width:auto;height:auto;border-radius:14px;padding:10px 28px}#go{display:none}#load #fix{font-size:12px;padding:4px 12px;background:#fff9}
+
+body.menu #x,body.menu #hud,body.menu #joy,body.menu>button{display:none!important}
+#menu,#pane,#bye{inset:0;display:none;font-family:'Luckiest Guy',Impact,sans-serif}
+body.menu #menu{display:block;z-index:5}#menu div{position:static}
+#side{height:100%;width:min(46vw,430px);box-sizing:border-box;padding:12px 40px 28px 22px;display:flex;flex-direction:column;justify-content:center;gap:2.2vh;background:repeating-conic-gradient(at 0 0,#ffb81f 0 9deg,#ff9f1c 9deg 18deg);clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
+#menu h1{margin:0;font-size:clamp(34px,11vh,70px);line-height:.92;font-weight:400;transform:rotate(-5deg);-webkit-text-stroke:2px #3a1d0f;text-shadow:5px 5px #d22626}
+#menu button,#bye button{position:relative;width:100%;height:auto;border-radius:6px 26px 26px 6px;padding:1.9vh 10px 1.5vh 52px;font:clamp(18px,4.4vh,28px) 'Luckiest Guy',Impact,sans-serif;background:#d22626;color:#fff;box-shadow:0 6px #3a1d0f}
+#menu button::before{content:"";position:absolute;left:0;top:0;bottom:0;width:34px;background:linear-gradient(#e4ea9a 25%,#bcc474 25% 75%,#9ca65c 75%);border-right:4px solid #3a1d0f}
+#menu button:active{transform:translate(4px,4px) rotate(-1deg)}#menu button:focus-visible{outline:4px solid #fff}
+#menu #play{font-size:clamp(28px,8vh,52px)}#menu #shop{background:#8b35c9;width:92%}#menu #opts{background:#1677c8;width:84%}#menu #quit{background:#6b5348;width:72%}
+#pane,#bye{z-index:6;background:#1d0d30ee;overflow:auto;text-align:center;padding:16px}#pane div,#bye div{position:static}
+#menu #pane{position:fixed}#pane .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px auto 18px;max-width:640px}
+#pane .row button{width:170px}#pane .on{outline:5px solid #ffd23a}#pane input{width:min(70vw,360px);height:34px}#menu #back{width:180px}
+@media(orientation:portrait){#side{width:100%;height:56%;position:absolute!important;bottom:0;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}}
 </style></head><body>
-<div id="load" ><h1>SHELLS RIOT</h1><div id="guns"><svg class="sg" viewBox="0 0 60 150"><g stroke="#3a1d0f" stroke-width="4" stroke-linejoin="round">
-<path fill="#8a929c" d="M18 6h11v80H18zM31 6h11v80H31z"/><path fill="#c9772f" d="M14 40h32v24H14z"/><path fill="#5d6570" d="M16 84h28v18H16z"/><path fill="#c9772f" d="M18 102h24l10 42H20z"/></g>
-<circle cx="23" cy="91" r="6" fill="#fff"/><circle cx="38" cy="91" r="6" fill="#fff"/><circle cx="24" cy="92" r="3"/><circle cx="37" cy="92" r="3"/><path d="M23 111q8 8 15 0" fill="none" stroke="#3a1d0f" stroke-width="3"/></svg><svg class="sg" viewBox="0 0 60 150"><g stroke="#3a1d0f" stroke-width="4" stroke-linejoin="round">
-<path fill="#8a929c" d="M18 6h11v80H18zM31 6h11v80H31z"/><path fill="#c9772f" d="M14 40h32v24H14z"/><path fill="#5d6570" d="M16 84h28v18H16z"/><path fill="#c9772f" d="M18 102h24l10 42H20z"/></g>
-<circle cx="23" cy="91" r="6" fill="#fff"/><circle cx="38" cy="91" r="6" fill="#fff"/><circle cx="24" cy="92" r="3"/><circle cx="37" cy="92" r="3"/><path d="M23 111q8 8 15 0" fill="none" stroke="#3a1d0f" stroke-width="3"/></svg><svg class="sg" viewBox="0 0 60 150"><g stroke="#3a1d0f" stroke-width="4" stroke-linejoin="round">
-<path fill="#8a929c" d="M18 6h11v80H18zM31 6h11v80H31z"/><path fill="#c9772f" d="M14 40h32v24H14z"/><path fill="#5d6570" d="M16 84h28v18H16z"/><path fill="#c9772f" d="M18 102h24l10 42H20z"/></g>
-<circle cx="23" cy="91" r="6" fill="#fff"/><circle cx="38" cy="91" r="6" fill="#fff"/><circle cx="24" cy="92" r="3"/><circle cx="37" cy="92" r="3"/><path d="M23 111q8 8 15 0" fill="none" stroke="#3a1d0f" stroke-width="3"/></svg></div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div><div id="msg">Starting the engine…</div><button id="go">PLAY! 💥</button><button id="fix">Repair files</button></div>
+<div id="load" ><h1>SHELLS RIOT</h1><div id="guns"><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg></div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div><div id="msg">Starting the engine…</div><button id="go">PLAY! 💥</button><button id="fix">Repair files</button></div>
+<div id="menu"><div id="side"><h1>SHELLS<br>RIOT</h1><button id="play">PLAY</button><button id="shop">SHOP</button><button id="opts">SETTINGS</button><button id="quit">EXIT GAME</button></div><div id="pane"></div></div>
+<div id="bye"><h1>See you, partner!</h1><p>You can close this tab now.</p><button id="again" style="max-width:240px">BACK</button></div>
+<button id="mb" style="right:206px;top:10px">MENU</button>
 <div id="x">(  )</div><div id="hud">loading…</div><div id="joy"></div>
 <button id="fire" style="right:24px;bottom:90px">FIRE</button><button id="jump" style="right:128px;bottom:24px">JUMP</button>
 <button id="rel" style="right:24px;bottom:196px">⟳</button><button id="view" style="right:14px;top:10px">VIEW</button>
@@ -44,7 +56,7 @@ const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeigh
 document.getElementById('fix').onclick=repair;
 let URLS;try{URLS=await loadAssets()}catch(e){fail(e);throw e}
 const sfx={};for(const n of['shot','reload','pump'])sfx[n]=new Audio(URLS[n+'.mp3']);
-const play=n=>{sfx[n].cloneNode().play().catch(()=>{})};
+const play=n=>{const s=sfx[n].cloneNode();s.volume=cfg.vol;s.play().catch(()=>{})};
 // per-weapon stats
 const WEAPON={name:'cowboy-bow',pellets:10,dmg:11,shells:2,spread:.14,near:6,far:22,push:4,reload:1.4};
 const HEAD_UP=.14,HEAD_R=.23,oct=new Octree(),puffs=[],actors=[];
@@ -252,22 +264,48 @@ R.domElement.onpointerdown=e=>{
   else{look={id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType=='mouse')fire()}};
 onpointermove=e=>{
   if(joy&&e.pointerId==joy.id){move.x=T.MathUtils.clamp((e.clientX-joy.x)/55,-1,1);move.y=T.MathUtils.clamp((e.clientY-joy.y)/55,-1,1)}
-  if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*.006;pitch=T.MathUtils.clamp(pitch-(e.clientY-look.y)*.005,-1.45,1.3);look.x=e.clientX;look.y=e.clientY}};
+  if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*.006*cfg.sens;pitch=T.MathUtils.clamp(pitch-(e.clientY-look.y)*.005*cfg.sens,-1.45,1.3);look.x=e.clientX;look.y=e.clientY}};
 onpointerup=onpointercancel=e=>{if(joy&&e.pointerId==joy.id){joy=null;move={x:0,y:0};$('joy').style.display='none'}if(look&&e.pointerId==look.id)look=null};
-onkeydown=e=>{keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
+onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
 
+
+let menu=false;const SKINS={Snow:null,'Cotton Candy':0xff9fd0,Midnight:0x55557a,Golden:0xffc83d};
+let cfg={vol:1,sens:1,skin:'Snow'};try{Object.assign(cfg,JSON.parse(localStorage.getItem('sr-cfg')))}catch{}
+const save=()=>{try{localStorage.setItem('sr-cfg',JSON.stringify(cfg))}catch{}};
+function skin(n){cfg.skin=n;save();me.body.traverse(o=>{if(o.isMesh&&o.material.name=='Material.001'){o.userData.base??=o.material.color.getHex();o.material.color.set(SKINS[n]??o.userData.base)}})}
+function openMenu(){if(me.dead)respawn();menu=true;joy=look=null;move={x:0,y:0};$('joy').style.display='none';document.body.classList.add('menu')}
+function closeMenu(){menu=false;C.clearViewOffset();document.body.classList.remove('menu')}
+function menuCam(t){
+  const w=innerWidth,h=innerHeight;w>h?C.setViewOffset(w,h,-w*.2,0,w,h):C.setViewOffset(w,h,0,h*.22,w,h);
+  const a=me.yaw+Math.sin(t*.35)*.5,to=me.p.clone().add(V(0,.8,0)),d=V(-Math.sin(a),.12,-Math.cos(a)).normalize(),hit=oct.rayIntersect(new T.Ray(to,d));
+  C.position.copy(to).addScaledVector(d,hit?Math.max(.9,Math.min(2.8,hit.distance-.2)):2.8);C.lookAt(to);me.bones.head.scale.setScalar(1);
+}
+function pane(html){const p=$('pane');p.innerHTML=html+'<button id="back">BACK</button>';p.style.display='block';$('back').onclick=()=>p.style.display='none'}
+function shop(){
+  pane('<h2>Weapons</h2><div class="row"><button class="on">cowboy-bow</button></div><h2>Fur skins (free for now)</h2><div class="row">'+Object.keys(SKINS).map(n=>`<button data-s="${n}" class="${n==cfg.skin?'on':''}">${n}</button>`).join('')+'</div>');
+  for(const b of $('pane').querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);shop()};
+}
+$('play').onclick=()=>{closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('shop').onclick=shop;$('mb').onclick=openMenu;
+$('opts').onclick=()=>{
+  pane(`<h2>Sound</h2><input id="vol" type="range" min="0" max="1" step=".05" value="${cfg.vol}"><h2>Look speed</h2><input id="sens" type="range" min=".4" max="2" step=".1" value="${cfg.sens}"><br><br>`);
+  for(const k of['vol','sens'])$(k).oninput=e=>{cfg[k]=+e.target.value;save()};
+};
+$('quit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();window.close();$('bye').style.display='block'};
+$('again').onclick=()=>$('bye').style.display='none';
 
 function step(dt,t){
-  const ix=move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=move.y+(keys.KeyS||0)-(keys.KeyW||0);
+  const ix=menu?0:move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=menu?0:move.y+(keys.KeyS||0)-(keys.KeyW||0);
   for(const a of actors){
     if(a.dead){a.dead+=dt;ragdoll(a,Math.min(dt,.02));if(a!=me&&a.dead>5)place(a,true);continue}
-    if(a==me){a.yaw=yaw;a.pitch=pitch;const w=V(ix,0,iz).clampLength(0,1).multiplyScalar(6).applyAxisAngle(UP,yaw),k=Math.min(1,dt*(a.ground?9:1.5));a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k}
+    if(a==me&&!menu){a.yaw=yaw;a.pitch=pitch;const w=V(ix,0,iz).clampLength(0,1).multiplyScalar(6).applyAxisAngle(UP,yaw),k=Math.min(1,dt*(a.ground?9:1.5));a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k}
     else{a.v.x*=1-dt*4;a.v.z*=1-dt*4}
     move3(a,dt);if(!a.dead){pose(a,dt);walkPaint(a)}
   }
   effects(dt);
   const aimQ=Q().setFromEuler(new T.Euler(pitch+kick*.05,yaw,0,'YXZ'));C.quaternion.copy(aimQ);
-  if(me.dead){const c=me.rag.p.pelvis;C.position.copy(c).add(V(Math.sin(me.dead*.4)*3,1.8,Math.cos(me.dead*.4)*3));C.lookAt(c)}
+  if(menu)menuCam(t);
+  else if(me.dead){const c=me.rag.p.pelvis;C.position.copy(c).add(V(Math.sin(me.dead*.4)*3,1.8,Math.cos(me.dead*.4)*3));C.lookAt(c)}
   else{
     C.position.copy(me.p).add(V(0,eyeH,0));
     if(fps){C.position.add(V(0,.04,-.04).applyQuaternion(me.root.quaternion));me.bones.head.scale.setScalar(.001)}
@@ -306,6 +344,6 @@ try{
   me=actor();place(me);for(let i=0;i<3;i++)place(actor(),true);hud();
   let last=performance.now();
   R.setAnimationLoop(now=>{const dt=Math.min(.033,(now-last)/1000);last=now;step(dt,now/1000);R.render(S,C)});
-  ready();
+  skin(cfg.skin);openMenu();ready();
 }catch(e){fail(e);$('hud').textContent='Error: '+e.message;console.error(e)}
 </script></body></html>

@@ -73,7 +73,7 @@ export async function repair(){
 }
 export function ready(){
   progress(1,'Arena ready!');
-  const b=$('go');b.style.display='inline-block';b.onclick=()=>$('load').remove();
+  setTimeout(()=>$('load').remove(),600);
 }
 export function fail(e){
   $('msg').textContent='Error: '+e.message+' — check your connection';
