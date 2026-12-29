@@ -23,7 +23,7 @@ function ring(){
 const slugDamage=d=>d<=20?70:Math.max(40,70-(d-20)*1.5);
 function fireSlug(){
   if(!me.slug)return reload();me.ammo--;
-  me.slug=0;busy=.5;me.kv+=34;boom(me);
+  me.slug=0;busy=.5;me.kv+=34;boom(me);bang('slug');
   const dir=C.getWorldDirection(V()),from=C.position.clone(),ray=new T.Ray(from,dir.clone().add(V(rnd(.006),rnd(.006),rnd(.006))).normalize()),wall=oct.rayIntersect(ray);
   me.v.addScaledVector(dir,-12);puff(me.gun.localToWorld(GRIP.clone().add(V(0,.06,-.84))),0xffd23a,14);
   let far=wall?wall.distance:80,got=null,head=false,point;
@@ -31,7 +31,7 @@ function fireSlug(){
     const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),h=c.distanceTo(from)<=25&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
     if(h)ray.closestPointToPoint(c,q);
     if((h||ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;head=h;point=q}}
-  if(got){const d=head?999:Math.round(slugDamage(far));popup(point,head?'999!!! HEAD SHOT':String(d),head?'#ff1717':'#ff8c00',.55);got.sus||juice(point,dir,head?50:30);hurt(got,d,dir.clone().multiplyScalar(9).add(V(0,3,0)))}
+  if(got){const d=head?999:Math.round(slugDamage(far));popup(point,head?'999!!! HEAD SHOT':String(d),head?'#ff1717':'#ff8c00',.55);got.sus||juice(point,dir,head?50:30);hurt(got,d,dir.clone().multiplyScalar(9).add(V(0,3,0)),me,'slug')}
   else if(wall)puff(wall.position,0xc98a3c,8);
   hud();setTimeout(reload,500);
 }
@@ -54,8 +54,8 @@ function setMap(t){
     place(a,!t&&i>0);a.tag.visible=t&&a!=me;a.tag.material.color.set(a.team?0xff3030:0x2f8bff)});
   yaw=t?-Math.PI/2:yaw;pitch=0;clearItems();$('res').style.display='none';hud();
 }
-function frag(a){
-  if(!team){score++;if(a==me)score--;return}
-  if(a!=me)score+=a.team;const w=a.team?0:1;SCORE[w]++;
+function frag(a,by){
+  if(by==me&&a!=me)score++;
+  if(!team)return;const w=a.team?0:1;SCORE[w]++;
   if(SCORE[w]>=GOAL){wins=w?'RED TEAM WINS!':'BLUE TEAM WINS!';SCORE[0]=SCORE[1]=0;setTimeout(()=>{wins='';hud()},4000)}
 }

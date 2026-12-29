@@ -33,7 +33,7 @@ function crosshair(w){
   $('x').innerHTML=w=='flare'?'<circle cx="50" cy="50" r="34" stroke="#141414" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#e0141c"/><path d="M50 4V30M50 70V96M4 50H30M70 50H96" stroke="#e0141c" stroke-width="7"/>':w=='slug'?'<circle cx="50" cy="50" r="38" stroke="#141414" stroke-width="3"/><path d="M50 2V98M2 50H98M44 26H56M46 34H54M44 66H56M46 74H54M26 44V56M34 46V54M66 46V54M74 44V56" stroke="#e0141c" stroke-width="2"/>':BOW_X;
 }
 function fireFlare(){
-  busy=2.1;me.ammo--;me.ft=0;me.thrown=0;me.kv+=30;play('shot');play('pump');
+  busy=2.1;me.ammo--;me.ft=0;me.thrown=0;me.kv+=30;bang('flare');play('shot');play('pump');
   const dir=C.getWorldDirection(V()),from=C.position.clone(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
   for(const c of[0xffffff,0xffd23a,0xff5a1f,0xd8262c,0x555555])puff(mz,c,7);
   // blast jump: shooting a near surface launches you the opposite way
@@ -43,7 +43,7 @@ function fireFlare(){
     const to=a.p.clone().add(V(0,eyeH*.6,0)).sub(from),d=to.length();to.normalize();
     if(d>3.5||to.dot(dir)<.85||(wall&&wall.distance<d-.6))continue;
     const n=Math.round(d<=2?100:T.MathUtils.mapLinear(d,2,3.5,90,40)),pt=at(a,'spine_03');
-    popup(pt,String(n),'#ff5a1f',.5);a.sus||juice(pt,dir,30);hurt(a,n,dir.clone().multiplyScalar(8).add(V(0,4,0)));
+    popup(pt,String(n),'#ff5a1f',.5);a.sus||juice(pt,dir,30);hurt(a,n,dir.clone().multiplyScalar(8).add(V(0,4,0)),me,'flare');
   }
   me.wreck.visible=true;me.gun.visible=false;hud();
 }
@@ -60,7 +60,7 @@ function flyDebris(dt){
       if(!d.hit&&d.v.length()>3)for(const a of actors){if(a.dead||(a==me&&!d.bounced)||(a!=me&&a.team==0))continue;
         if(new T.Line3(a.p.clone().add(V(0,.2,0)),a.p.clone().add(V(0,eyeH,0))).closestPointToPoint(d.g.position,true,V()).distanceTo(d.g.position)<.45){
           const dmg=5+Math.floor(Math.random()*11);popup(d.g.position.clone(),String(dmg),'#ffffff',.35);
-          hurt(a,dmg,d.v.clone().multiplyScalar(.15));d.v.multiplyScalar(-.3);d.hit=true;break}}
+          hurt(a,dmg,d.v.clone().multiplyScalar(.15),a==me?undefined:me,'flare');d.v.multiplyScalar(-.3);d.hit=true;break}}
     }
     d.g.rotation.x+=d.v.length()*dt*1.5;d.g.rotation.z+=d.v.length()*dt;
     if(d.t>4){S.remove(d.g);debris.splice(i,1)}
@@ -68,7 +68,7 @@ function flyDebris(dt){
 }
 function fire(){
   if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
-  ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');
+  ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
   const dir=C.getWorldDirection(V()),from=C.position.clone();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
   const hits=new Map();
@@ -88,7 +88,7 @@ function fire(){
     if(h.head)popup(h.point,'999!!! HEAD SHOT','#ff1717',.55);
     else popup(h.point,String(d),d<20?'#ffffff':d<40?'#ffe100':d<65?'#ff8c00':'#ff4fd8',.3+Math.min(d,100)*.002);
     a.sus||juice(h.point,dir,h.head?50:8+Math.min(30,d/3|0));
-    hurt(a,h.head?999:d,h.push);
+    hurt(a,h.head?999:d,h.push,me,'bow');
   }
   hud();if(!ammo)setTimeout(reload,450);
 }

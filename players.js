@@ -62,7 +62,8 @@ function pose(a,dt){
   const rn=a.run,bx=Math.sin(a.walk)*.025*rn,by=-Math.abs(Math.cos(a.walk))*.03*rn+Math.sin(now*2)*.004+a.lift;
   const aimQ=Q().setFromEuler(new T.Euler(a.pitch,a.yaw,0,'YXZ')),eye=a.p.clone().add(V(0,eyeH,0));
   const view=(x,y,z)=>V(x,y,z).applyQuaternion(aimQ).add(eye);
-  const A=keyframe(a.wep=='slug'?'slug':'bow',u);
+  if(a.insp>0){a.insp+=dt/2.5;if(a.insp>=1||a.rel>=0||!a.has)a.insp=0}
+  const A=a.insp>0?keyframe('look',a.insp):keyframe(a.wep=='slug'?'slug':'bow',u);
   const gq=aimQ.clone().multiply(Q().setFromEuler(new T.Euler(kk*.7-rn*.3+A[4]-pull*1.6,rn*.75+bx*3+A[5],A[6]-kk*.18+pull*1.2,'YXZ')));
   const P=a.has?POSES[a.wep]:FISTS,G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
   const grip=view(P.gun[0]-rn*.05+bx+A[1],P.gun[1]-rn*.07+by+kk*.05+A[2]-pull*.3,P.gun[2]+rn*.04+kk*.15+A[3]);
@@ -122,13 +123,13 @@ function ragdoll(a,dt){
   reset(a);a.root.quaternion.copy(frame(p).multiply(g.base));a.root.position.copy(p.pelvis).sub(g.hip.clone().applyQuaternion(a.root.quaternion));a.root.updateMatrixWorld(true);
   for(const s of'lr')for(const [n,c] of[['upperarm','lowerarm'],['lowerarm','hand'],['thigh','calf'],['calf','foot']])aimW(a,n+'_'+s,c+'_'+s,p[c+'_'+s].clone().sub(p[n+'_'+s]));
 }
-function hurt(a,d,push=V(0,2,0)){
-  if(a.dead||wins)return;a.hp-=d;a.v.add(push);
+function hurt(a,d,push=V(0,2,0),by,how){
+  if(a.dead||wins||(TRAIN&&a==me))return;a.hp-=d;if(by)a.by=by,a.how=how;if(by==me&&a!=me)hitMark(a.hp<=0);a.v.add(push);
   if(a.sus){foamBurst(a.p.clone().add(V(0,.9,0)),Math.min(24,4+d/4|0))}
-  if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a)}hud();
+  if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a,a.by);killFeed(a,a.by,a.how)}hud();
 }
 function place(a,away){
-  a.p.copy(a.home||spawn);a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':a.main||'bow');a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
+  a.p.copy(TRAIN&&a!=me&&a.post||a.home||spawn);a.by=a.how=null;a.insp=0;a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':a.main||'bow');a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
 }
 function respawn(){place(me);if(team)yaw=-Math.PI/2;$('res').style.display='none';hud()}
 function move3(a,dt){
@@ -141,6 +142,7 @@ function move3(a,dt){
   if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z)hurt(a,999,V());
 }
 function reload(){
+  if(me)me.insp=0;
   if(!me||!me.has||me.ammo<1)return;const id=me.gid;
   if(me?.wep=='slug'){if(busy>0||me.slug||me.dead)return;busy=2;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;me.slug=1;play('pump');hud()},1700);return}
   if(me?.wep=='flare'||busy>0||ammo>=Math.min(WEAPON.shells,me.ammo)||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;ammo=Math.min(WEAPON.shells,me.ammo);play('pump');hud()},1100)}

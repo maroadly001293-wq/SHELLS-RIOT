@@ -31,7 +31,7 @@ function stepItems(dt){
     let gone=d.t>20||p.y<box.min.y-3;
     for(const a of actors){if(a.dead||gone)continue;
       const near=Math.hypot(a.p.x-p.x,a.p.z-p.z),dy=p.y-a.p.y;if(near>.9||dy<-.3||dy>1.8)continue;
-      if(speed>5&&!d.hit&&a!=d.by&&a.team!=d.by.team){const n=5+Math.random()*8|0;d.hit=true;popup(p.clone(),String(n),'#ffffff',.3);d.v.multiplyScalar(-.3);hurt(a,n)}
+      if(speed>5&&!d.hit&&a!=d.by&&a.team!=d.by.team){const n=5+Math.random()*8|0;d.hit=true;popup(p.clone(),String(n),'#ffffff',.3);d.v.multiplyScalar(-.3);hurt(a,n,undefined,d.by,'bonk')}
       else if(!a.has&&!a.sus?.flying&&(a!=d.by||d.t>.8)){give(a,d.w,d.n);gone=true}
     }
     d.g.visible=d.t<17||(d.t*6|0)%2==0;
@@ -42,6 +42,7 @@ function clearItems(){for(const d of items)S.remove(d.g);items.length=0}
 // ---- reload keyframes: time, right, up, back, tilt, turn, roll ----
 const ANIM={
  bow:[[0,0,0,0,0,0,0],[.15,-.1,.06,-.02,-.55,.5,.9],[.35,-.11,.07,-.02,-.7,.55,1],[.7,-.1,.05,-.02,-.5,.5,.85],[.8,-.02,.05,0,.6,0,-.25],[.9,0,-.02,0,-.15,0,.08],[1,0,0,0,0,0,0]],
+ look:[[0,0,0,0,0,0,0],[.2,-.12,.07,-.02,.15,1.2,-.6],[.55,-.12,.07,-.02,.15,1.2,.8],[.8,-.08,.05,0,-.35,-.4,.3],[1,0,0,0,0,0,0]],
  slug:[[0,0,0,0,0,0,0],[.18,-.12,.04,-.04,.45,.45,-.7],[.55,-.12,.05,-.04,.5,.45,-.75],[.63,-.12,.01,-.04,.35,.45,-.7],[.72,-.05,.02,0,.1,.1,-.2],[.8,0,0,.1,.2,0,0],[.88,0,0,-.05,-.12,0,0],[1,0,0,0,0,0,0]]
 };
 function keyframe(w,u){
