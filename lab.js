@@ -20,7 +20,7 @@ lab.oninput=e=>{const {k,i}=e.target.dataset,P=POSES[me.wep],o=labPart=='gun'?P:
   if(+i<0)o[k]=v;else o[k][+i]=v;e.target.previousElementSibling.textContent=v.toFixed(2);keep()};
 lab.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   if(a=='done'){LAB=false;lab.style.display='none';return openMenu()}
-  if(a=='next'){busy=0;toggle()}
+  if(a=='next'){equip(me,{bow:'flare',flare:'slug',slug:'bow'}[me.wep])}
   else if(a=='reset'){POSES[me.wep]=JSON.parse(DEFAULTS)[me.wep];keep()}
   else if(a=='save'){
     // keep the game code, swap only the numbers

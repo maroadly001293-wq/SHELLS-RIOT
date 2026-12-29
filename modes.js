@@ -22,7 +22,7 @@ function ring(){
 }
 const slugDamage=d=>d<=20?70:Math.max(40,70-(d-20)*1.5);
 function fireSlug(){
-  if(!me.slug)return reload();
+  if(!me.slug)return reload();me.ammo--;
   me.slug=0;busy=.5;me.kv+=34;boom(me);
   const dir=C.getWorldDirection(V()),from=C.position.clone(),ray=new T.Ray(from,dir.clone().add(V(rnd(.006),rnd(.006),rnd(.006))).normalize()),wall=oct.rayIntersect(ray);
   me.v.addScaledVector(dir,-12);puff(me.gun.localToWorld(GRIP.clone().add(V(0,.06,-.84))),0xffd23a,14);
@@ -50,9 +50,9 @@ function setMap(t){
   SCORE[0]=SCORE[1]=score=0;wins='';for(const d of decals)d.t=0;
   actors.forEach((a,i)=>{a.team=t?(i<4?0:1):(i?1:0);a.home=t?ground((a.team?1:-1)*(box.max.x-4),(i%4-1.5)*3.5):null;
     a.root.visible=true;if(a.sus){a.sus.root.visible=true;a.sus.hands.forEach(h=>h.visible=true)}
-    if(i){a.gun.visible=false;a.wep=t&&(i==1||i==4)?'slug':'bow';a.gun=a.guns[a.wep]}
+    if(i)a.main=t&&(i==1||i==4)?'slug':'bow';
     place(a,!t&&i>0);a.tag.visible=t&&a!=me;a.tag.material.color.set(a.team?0xff3030:0x2f8bff)});
-  yaw=t?-Math.PI/2:yaw;pitch=0;equip(me,me.wep);ammo=WEAPON.shells;me.slug=1;busy=0;$('res').style.display='none';hud();
+  yaw=t?-Math.PI/2:yaw;pitch=0;clearItems();$('res').style.display='none';hud();
 }
 function frag(a){
   if(!team){score++;if(a==me)score--;return}

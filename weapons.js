@@ -28,13 +28,12 @@ function makeFlare(scene){
   wreckModel=make(bad);
 }
 const shellMesh=len=>fit(shellModel.clone(true),V(),len/1.25,Q().setFromUnitVectors(V(.76,0,-.65).normalize(),V(0,0,-1)));
-function equip(a,w){
-  a.gun.visible=false;a.wreck.visible=false;a.wep=w;a.gun=a.guns[w];a.gun.visible=true;a.ft=a.rel=-1;busy=.35;
+const equip=(a,w)=>give(a,w,AMMO[w]);
+function crosshair(w){
   $('x').innerHTML=w=='flare'?'<circle cx="50" cy="50" r="34" stroke="#141414" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#e0141c"/><path d="M50 4V30M50 70V96M4 50H30M70 50H96" stroke="#e0141c" stroke-width="7"/>':w=='slug'?'<circle cx="50" cy="50" r="38" stroke="#141414" stroke-width="3"/><path d="M50 2V98M2 50H98M44 26H56M46 34H54M44 66H56M46 74H54M26 44V56M34 46V54M66 46V54M74 44V56" stroke="#e0141c" stroke-width="2"/>':BOW_X;
-  hud();
 }
 function fireFlare(){
-  busy=1.8;me.ft=0;me.thrown=0;me.kv+=30;play('shot');play('pump');
+  busy=2.1;me.ammo--;me.ft=0;me.thrown=0;me.kv+=30;play('shot');play('pump');
   const dir=C.getWorldDirection(V()),from=C.position.clone(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
   for(const c of[0xffffff,0xffd23a,0xff5a1f,0xd8262c,0x555555])puff(mz,c,7);
   // blast jump: shooting a near surface launches you the opposite way
@@ -68,8 +67,8 @@ function flyDebris(dt){
   }
 }
 function fire(){
-  if(busy>0||!me||me.dead)return;if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
-  ammo--;busy=.35;me.kv+=16;play('shot');
+  if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
+  ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');
   const dir=C.getWorldDirection(V()),from=C.position.clone();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
   const hits=new Map();

@@ -1,6 +1,6 @@
 'use strict';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),Q=()=>new T.Quaternion(),$=id=>document.getElementById(id),rnd=a=>(Math.random()-.5)*a,UP=V(0,1,0);
-const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(R.domElement);
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.15));document.body.prepend(R.domElement);
 const S=new T.Scene();S.background=new T.Color(0x7fd4ff);
 const C=new T.PerspectiveCamera(75,1,.12,300);S.add(new T.HemisphereLight(0xffffff,0x886644,2.2));
 const sun=new T.DirectionalLight(0xfff0cc,1.8);sun.position.set(20,40,10);S.add(sun);
@@ -28,7 +28,8 @@ function fixGun(m){ // auto-orient the gun: muzzle forward
   const g=new T.Group();g.add(inner);inner.scale.setScalar(.85/s[a]);inner.position.set(0,0,0);return g;
 }
 
-const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${me.wep=='slug'?'Peanut Slugger '+(me.slug?'●':'○'):me.wep=='flare'?'flare-gun '+(me.ft>=0?'○':'●')+' ∞':WEAPON.name+' '+'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo)}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
+const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${!me.has?'EMPTY HANDS: grab a weapon!':NAMES[me.wep]+' '+(me.wep=='slug'?(me.slug&&me.ammo?'●':'○'):me.wep=='bow'?'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo):'●')+' ['+me.ammo+']'}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
+const MATS={},mat=c=>MATS[c]??=new T.MeshBasicMaterial({color:c});
 const PUFF=new T.SphereGeometry(.07,6,4);
-function puff(p,color,n){for(let i=0;i<n;i++){const m=new T.Mesh(PUFF,new T.MeshBasicMaterial({color}));m.position.copy(p);m.v=V(rnd(7),rnd(7),rnd(7));m.t=.4;S.add(m);puffs.push(m)}}
+function puff(p,color,n){for(let i=0;i<n;i++){const m=new T.Mesh(PUFF,mat(color));m.position.copy(p);m.v=V(rnd(7),rnd(7),rnd(7));m.t=.4;S.add(m);puffs.push(m)}}
 

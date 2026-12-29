@@ -53,6 +53,7 @@ function pose(a,dt){
 
   const h=Math.min(dt,.033),cl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,now=performance.now()/1000;
   a.kv+=(-a.kick*180-a.kv*14)*h;a.kick+=a.kv*h;const kk=a.kick;
+  a.draw=Math.min(1,(a.draw??1)+dt*2.4);const pull=(1-a.draw)**2;
   if(a.rel>=0){a.rel+=dt;if(a.rel>(a.wep=='slug'?2:WEAPON.reload))a.rel=-1}
   const u=a.rel<0?0:a.rel/(a.wep=='slug'?2:WEAPON.reload),e=a.rel<0?0:sm(u,0,.15)*(1-sm(u,.84,1)),snap=u>.8&&u<.95?Math.sin((u-.8)/.15*Math.PI):0;
   a.walk+=dt*speed*1.7;
@@ -61,27 +62,28 @@ function pose(a,dt){
   const rn=a.run,bx=Math.sin(a.walk)*.025*rn,by=-Math.abs(Math.cos(a.walk))*.03*rn+Math.sin(now*2)*.004+a.lift;
   const aimQ=Q().setFromEuler(new T.Euler(a.pitch,a.yaw,0,'YXZ')),eye=a.p.clone().add(V(0,eyeH,0));
   const view=(x,y,z)=>V(x,y,z).applyQuaternion(aimQ).add(eye);
-  const gq=aimQ.clone().multiply(Q().setFromEuler(new T.Euler(kk*.7-rn*.3-e*.65+snap*.4,rn*.75+bx*3,e*.45-kk*.18,'YXZ')));
-  const P=POSES[a.wep],G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
-  const grip=view(P.gun[0]-rn*.05-e*.05+bx,P.gun[1]-rn*.07-e*.05+by+kk*.05,P.gun[2]+rn*.04+kk*.15);
+  const A=keyframe(a.wep=='slug'?'slug':'bow',u);
+  const gq=aimQ.clone().multiply(Q().setFromEuler(new T.Euler(kk*.7-rn*.3+A[4]-pull*1.6,rn*.75+bx*3+A[5],A[6]-kk*.18+pull*1.2,'YXZ')));
+  const P=a.has?POSES[a.wep]:FISTS,G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
+  const grip=view(P.gun[0]-rn*.05+bx+A[1],P.gun[1]-rn*.07+by+kk*.05+A[2]-pull*.3,P.gun[2]+rn*.04+kk*.15+A[3]);
   a.gun.quaternion.copy(gq);a.gun.position.copy(grip).sub(G.clone().applyQuaternion(gq));
   const onGun=p=>p.clone().applyQuaternion(gq).add(a.gun.position),rt=V(1,0,0).applyQuaternion(a.root.quaternion);
 
-  const fore=onGun(G.clone().add(V(...P.l.p))),pouch=view(-.2,-.62,-.12),breech=onGun(V(-.02,.03,.08));
+  const fore=onGun(G.clone().add(V(...P.l.p))),pouch=view(-.2,-.34,-.36),breech=onGun(V(-.02,.03,.08));
   const keys_=[[0,fore],[.18,fore],[.4,pouch],[.46,pouch],[.64,breech],[.74,breech],[.9,fore],[1,fore]];
   let left=fore;for(let n=1;n<keys_.length;n++)if(u>=keys_[n-1][0]&&u<=keys_[n][0]){left=keys_[n-1][1].clone().lerp(keys_[n][1],sm(u,keys_[n-1][0],keys_[n][0]));break}
   a.sh.visible=u>.42&&u<.7;a.sh.position.copy(left).add(V(0,.04,0));a.sh.quaternion.copy(gq);
-  if(a.rel>=0&&!a.ejected&&u>.16){a.ejected=1;puff(breech,0xcc2222,2)}
+  if(a.rel>=0&&!a.ejected&&u>.2){a.ejected=1;puff(breech,0xbbbbbb,3);for(let i=0;i<(a.wep=='slug'?1:2);i++){const m=shellMesh(.09);m.position.copy(breech);S.add(m);debris.push({g:m,v:V(-1-i*.6,2.5,.3).applyQuaternion(aimQ),t:2.5,bounced:true,hit:true})}}
   a.big.visible=false;
   if(a.wep=='slug'&&u>.46&&u<.64){left.add(V(rnd(.07),rnd(.07),rnd(.05)));if(Math.random()<.25)puff(breech,0xc98a3c,1)} // sticky peanut butter
   if(a.wep=='flare'){
-    if(a.ft>=0){a.ft+=dt;if(a.ft>1.8){a.ft=-1;if(a==me)setTimeout(hud,50)}}
-    const f=a.ft<0?9:a.ft,draw=1-sm(f,.5,.9),open=sm(f,.8,1)*(1-sm(f,1.5,1.75)),swing=f<.55?Math.sin(cl((f-.2)/.35,0,1)*Math.PI):0;
-    const fq=gq.clone().multiply(Q().setFromEuler(new T.Euler(f<.5?-swing*1.1:-draw*1.2-open*.7,0,open*.5)));
-    const hand=grip.clone().add(V(f<.2?rnd(.04):0,swing*.12-(f<.5?0:draw*.45),-swing*.3).applyQuaternion(aimQ));
+    if(a.ft>=0){a.ft+=dt;if(a.ft>.8&&a==me&&a.ammo<1){lose(a)}else if(a.ft>2.1){a.ft=-1;if(a==me)setTimeout(hud,50)}}
+    const t0=a.ft<0?9:a.ft,show=sm(t0,.08,.25)*(1-sm(t0,.62,.75)),f=t0<.75?t0*.3:t0-.3,draw=1-sm(f,.5,.9),open=sm(f,.8,1)*(1-sm(f,1.5,1.75)),swing=f<.55?Math.sin(cl((f-.2)/.35,0,1)*Math.PI):0;
+    const fq=gq.clone().multiply(Q().setFromEuler(new T.Euler(f<.5?-swing*1.1+show*.5:-draw*1.2-open*.7,show*1.1,open*.5+show*.7)));
+    const hand=grip.clone().add(V((t0<.62?rnd(.012):0)-show*.12,show*.08+swing*.12-(f<.5?0:draw*.3),-swing*.3).applyQuaternion(aimQ));
     const place_=o=>{o.quaternion.copy(fq);o.position.copy(hand).sub(G.clone().applyQuaternion(fq))};
     place_(a.gun);place_(a.wreck);
-    a.wreck.visible=a.ft>=0&&f<.38;a.gun.visible=f>=.5;
+    a.wreck.visible=a.has&&a.ft>=0&&f<.38;a.gun.visible=a.has&&f>=.5;
     if(a==me&&f>=.38&&f<9&&!a.thrown){a.thrown=1;a.wreck.updateMatrixWorld(true);throwWreck()}
     const holdL=G.clone().add(V(...P.l.p)).applyQuaternion(fq).add(a.gun.position);
     const br=MUZ().add(V(0,0,.22)).applyQuaternion(fq).add(a.gun.position);
@@ -90,6 +92,8 @@ function pose(a,dt){
     grip.copy(hand);
   }
   const wr=grip.clone().add(V(...P.r.p).applyQuaternion(a.gun.quaternion));
+  if(a.wep!='flare')a.gun.visible=a.has;
+  if(!a.has)a.sh.visible=false;
   reach(a,'r',wr.clone(),rt.clone().add(V(0,-1,0)));
   reach(a,'l',left.clone(),rt.clone().negate().add(V(0,-1,0)));
   setHand(a,'r',a.gun.quaternion,P.r);setHand(a,'l',a.gun.quaternion,P.l);
@@ -101,6 +105,7 @@ for(const s of'lr')LINKS.push(['spine_03','upperarm_'+s],['upperarm_'+s,'lowerar
 LINKS.push(['upperarm_l','upperarm_r'],['thigh_l','thigh_r'],['head','upperarm_l'],['head','upperarm_r']);
 const frame=p=>{const u=p.spine_03.clone().sub(p.pelvis).normalize(),r=p.upperarm_r.clone().sub(p.upperarm_l);r.addScaledVector(u,-r.dot(u)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(r,u,r.clone().cross(u)))};
 function die(a,push){
+  drop(a,V(rnd(3),3,rnd(3)));
   a.dead=.001;a.sh.visible=false;a.rel=-1;a.kick=a.kv=0;a.hp=0;
   if(a.sus){a.wreck.visible=a.big.visible=a.gun.visible=false;a.rag={p:{pelvis:a.sus.root.position.clone()},v:V(),spin:V(),t:0};return}const p={};for(const n in a.bones)p[n]=at(a,n);
   const old={};for(const n in p)old[n]=p[n].clone().addScaledVector(push,-1/60).add(V(rnd(.04),rnd(.04),rnd(.04)));
@@ -123,9 +128,9 @@ function hurt(a,d,push=V(0,2,0)){
   if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a)}hud();
 }
 function place(a,away){
-  a.p.copy(a.home||spawn);a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.gun.visible=true;a.wreck.visible=false;a.ft=-1;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
+  a.p.copy(a.home||spawn);a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':a.main||'bow');a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
 }
-function respawn(){place(me);me.slug=1;if(team)yaw=-Math.PI/2;ammo=WEAPON.shells;busy=0;$('res').style.display='none';hud()}
+function respawn(){place(me);if(team)yaw=-Math.PI/2;$('res').style.display='none';hud()}
 function move3(a,dt){
   a.ground=false;const cap=new Capsule(V(a.p.x,a.p.y+.3,a.p.z),V(a.p.x,a.p.y+eyeH-.15,a.p.z),.3);
   for(let i=0;i<4;i++){
@@ -136,5 +141,6 @@ function move3(a,dt){
   if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z)hurt(a,999,V());
 }
 function reload(){
-  if(me?.wep=='slug'){if(busy>0||me.slug||me.dead)return;busy=2;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{me.slug=1;play('pump');hud()},1700);return}
-  if(me?.wep=='flare'||busy>0||ammo==WEAPON.shells||!me||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{ammo=WEAPON.shells;play('pump');hud()},1100)}
+  if(!me||!me.has||me.ammo<1)return;const id=me.gid;
+  if(me?.wep=='slug'){if(busy>0||me.slug||me.dead)return;busy=2;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;me.slug=1;play('pump');hud()},1700);return}
+  if(me?.wep=='flare'||busy>0||ammo>=Math.min(WEAPON.shells,me.ammo)||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;ammo=Math.min(WEAPON.shells,me.ammo);play('pump');hud()},1100)}

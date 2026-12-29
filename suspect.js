@@ -12,7 +12,7 @@ function setChar(a,on){
   a.body.visible=!on;
 }
 function blob(kind,p,v,size,life,grav){
-  if(foam.length>=140){const o=foam.shift();S.remove(o);o.material.dispose()}
+  if(foam.length>=50){const o=foam.shift();S.remove(o);o.material.dispose()}
   const src=foamParts[kind],m=new T.Mesh(src.geometry,src.material.clone());m.material.transparent=true;m.material.depthWrite=false;
   m.position.copy(p);m.rotation.set(rnd(.6),rnd(6),rnd(.6));if(kind=='foam_puddle')m.rotation.set(0,rnd(6),0);
   Object.assign(m,{v,size,life,t:life,grav,drop:grav>5});m.scale.setScalar(size);S.add(m);foam.push(m);

@@ -12,8 +12,8 @@ const PLANE=new T.PlaneGeometry(1,1),DROP=new T.SphereGeometry(.055,6,4),Z=V(0,0
 function decal(tex,pos,q,size,life,paw){
   const m=new T.Mesh(PLANE,new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));
   m.position.copy(pos);m.quaternion.copy(q);m.scale.setScalar(size);m.t=life;m.paw=paw;m.o=1;S.add(m);decals.push(m);
-  if(decals.length>220){const d=decals.shift();S.remove(d);d.material.dispose()}return m}
-function juice(p,dir,n){for(let i=0;i<n&&drops.length<260;i++){const m=new T.Mesh(DROP,new T.MeshBasicMaterial({color:pick(HUES)}));m.position.copy(p);
+  if(decals.length>70){const d=decals.shift();S.remove(d);d.material.dispose()}return m}
+function juice(p,dir,n){for(let i=0;i<n&&drops.length<70;i++){const m=new T.Mesh(DROP,mat(pick(HUES)));m.position.copy(p);
   m.v=V(rnd(4),1+Math.random()*4,rnd(4)).addScaledVector(dir,Math.random()*3);m.scale.setScalar(.6+Math.random());m.t=2;S.add(m);drops.push(m)}}
 function popup(p,text,color,size){
   const c=document.createElement('canvas'),g=c.getContext('2d'),font='900 90px "Arial Black",Impact,sans-serif';g.font=font;c.width=g.measureText(text).width+40;c.height=130;
@@ -34,7 +34,7 @@ function effects(dt){
     if(h){const n=h.normal,pos=m.position.clone().addScaledVector(n,h.depth-.045),old=decals.find(d=>!d.paw&&d.position.distanceTo(pos)<.3);
       if(old){old.t=25;old.scale.setScalar(Math.min(1.3,old.scale.x+.03))}
       else decal(pick(SPLATS),pos,Q().setFromUnitVectors(Z,n).multiply(Q().setFromAxisAngle(Z,rnd(6))),.3+Math.random()*.35,25)}
-    if(h||m.t<0){S.remove(m);m.material.dispose();drops.splice(i,1)}}
+    if(h||m.t<0){S.remove(m);drops.splice(i,1)}}
   for(let i=decals.length;i--;){const m=decals[i];m.t-=dt;m.material.opacity=m.o*Math.min(1,m.t/4);if(m.t<0){S.remove(m);m.material.dispose();decals.splice(i,1)}}
   for(let i=pops.length;i--;){const m=pops[i];m.t+=dt;const k=m.t<.15?m.t/.15*1.4:Math.max(1,1.4-(m.t-.15)*3);
     m.position.y+=dt*.7;m.scale.set(m.w*k,m.h*k,1);m.material.opacity=Math.min(1,(1.2-m.t)*3);if(m.t>1.2){S.remove(m);m.material.map.dispose();m.material.dispose();pops.splice(i,1)}}
