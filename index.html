@@ -30,6 +30,9 @@ body.menu #menu{display:block;z-index:5}#menu div{position:static}
 #menu #pane{position:fixed}#pane .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:10px auto 18px;max-width:640px}
 #pane .row button{width:170px}#pane .on{outline:5px solid #ffd23a}#pane input{width:min(70vw,360px);height:34px}#menu #back{width:180px}
 @media(orientation:portrait){#side{width:100%;height:56%;position:absolute!important;bottom:0;clip-path:polygon(0 8%,100% 0,100% 100%,0 100%)}}
+#menu #pane.shop{right:auto;width:min(46vw,430px);box-sizing:border-box;background:#1d0d30f2}
+#menu #pane [data-t]{width:185px;font-size:17px;padding-left:40px}
+@media(orientation:portrait){#menu #pane.shop{top:52%;width:100%;right:0}}
 </style></head><body>
 <div id="load" ><h1>SHELLS RIOT</h1><div id="guns"><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg><svg class="sg" viewBox="0 0 60 140"><path fill="#d22626" d="M10 12q0-8 8-8h24q8 0 8 8v86H10z"/><path fill="#a91b1b" d="M38 4h4q8 0 8 8v86H38z"/><path fill="#bcc474" d="M10 98h40v30H10zM6 128h48v9H6z"/><path fill="#9ca65c" d="M38 98h12v30H38z"/><path fill="#e4ea9a" d="M16 98h7v30h-7z"/></svg></div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div><div id="msg">Starting the engine…</div><button id="go">PLAY! 💥</button><button id="fix">Repair files</button></div>
 <div id="menu"><div id="side"><h1>SHELLS<br>RIOT</h1><button id="play">PLAY</button><button id="shop">SHOP</button><button id="opts">SETTINGS</button><button id="quit">EXIT GAME</button></div><div id="pane"></div></div>
@@ -58,7 +61,7 @@ let URLS;try{URLS=await loadAssets()}catch(e){fail(e);throw e}
 const sfx={};for(const n of['shot','reload','pump'])sfx[n]=new Audio(URLS[n+'.mp3']);
 const play=n=>{const s=sfx[n].cloneNode();s.volume=cfg.vol;s.play().catch(()=>{})};
 // per-weapon stats
-const WEAPON={name:'cowboy-bow',pellets:10,dmg:11,shells:2,spread:.14,near:6,far:22,push:4,reload:1.4};
+const WEAPON={name:'bow',pellets:10,shells:2,spread:.14,push:4,reload:1.4};
 const HEAD_UP=.14,HEAD_R=.23,oct=new Octree(),puffs=[],actors=[];
 let lib,yaw=0,pitch=0,fps=true,ammo=WEAPON.shells,busy=0,kick=0,me,box,eyeH=1.4,template,gunModel,score=0;
 const spawn=V();
@@ -217,7 +220,7 @@ function hurt(a,d,push=V(0,2,0)){
   if(a.hp<=0){die(a,a.v);if(a==me){$('res').style.display='block'}else{score++}}hud();
 }
 function place(a,away){
-  a.p.copy(spawn);a.ink=0;if(away){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}a.v.set(0,0,0);a.hp=100;a.dead=0;a.rag=null;a.gun.visible=true;a.yaw=rnd(6);
+  a.p.copy(spawn);a.ink=0;if(away){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.gun.visible=true;a.yaw=rnd(6);
 }
 function respawn(){place(me);ammo=WEAPON.shells;busy=0;$('res').style.display='none';hud()}
 function move3(a,dt){
@@ -230,6 +233,9 @@ function move3(a,dt){
   if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z)hurt(a,999,V());
 }
 function reload(){if(busy>0||ammo==WEAPON.shells||!me||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{ammo=WEAPON.shells;play('pump');hud()},1100)}
+// damage by distance in metres: 1m kills, 2m medium, after 5m wound only
+const HEAD_RANGE=5,CURVE=[[1,100],[2,50],[5,20],[12,5]];
+function damage(d){if(d<=1)return 100;for(let i=1;i<CURVE.length;i++){const [a,x]=CURVE[i-1],[b,y]=CURVE[i];if(d<=b)return x+(y-x)*(d-a)/(b-a)}return 5}
 function fire(){
   if(busy>0||!me||me.dead)return;if(!ammo)return reload();
   ammo--;busy=.35;me.kv+=16;play('shot');
@@ -240,15 +246,15 @@ function fire(){
     const s=WEAPON.spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
     let far=wall?wall.distance:60,got=null,point=V(),head=false;
     for(const a of actors){if(a==me||a.dead)continue;
-      const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),onHead=ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
+      const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),onHead=c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
       if(onHead)ray.closestPointToPoint(c,q);
       if((onHead||ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;point=q;head=onHead}}
-    if(got){const f=T.MathUtils.clamp(1-(far-WEAPON.near)/(WEAPON.far-WEAPON.near),.15,1),h=hits.get(got)||{d:0,push:V(),point,head:false};
-      h.d+=WEAPON.dmg*f*(.6+Math.random()*.8);h.push.addScaledVector(ray.direction,f).y+=.25*f;if(head){h.head=true;h.point=point}hits.set(got,h)}
+    if(got){const h=hits.get(got)||{n:0,dist:far,push:V(),point,head:false};
+      h.n++;h.dist=Math.min(h.dist,far);h.push.addScaledVector(ray.direction,damage(far)/100).y+=.25*damage(far)/100;if(head){h.head=true;h.point=point}hits.set(got,h)}
     else if(wall)puff(wall.position,0xeeeeee,1);
   }
   for(const [a,h] of hits){
-    const d=Math.max(1,Math.round(h.d));
+    const d=Math.round(damage(h.dist)*Math.min(1,Math.max(.4,h.n/5)));
     if(h.head)popup(h.point,'999!!! HEAD SHOT','#ff1717',.55);
     else popup(h.point,String(d),d<20?'#ffffff':d<40?'#ffe100':d<65?'#ff8c00':'#ff4fd8',.3+Math.min(d,100)*.002);
     juice(h.point,dir,h.head?50:8+Math.min(30,d/3|0));
@@ -277,16 +283,25 @@ function openMenu(){if(me.dead)respawn();menu=true;joy=look=null;move={x:0,y:0};
 function closeMenu(){menu=false;C.clearViewOffset();document.body.classList.remove('menu')}
 function menuCam(t){
   const w=innerWidth,h=innerHeight;w>h?C.setViewOffset(w,h,-w*.2,0,w,h):C.setViewOffset(w,h,0,h*.22,w,h);
-  const a=me.yaw+Math.sin(t*.35)*.5,to=me.p.clone().add(V(0,.8,0)),d=V(-Math.sin(a),.12,-Math.cos(a)).normalize(),hit=oct.rayIntersect(new T.Ray(to,d));
-  C.position.copy(to).addScaledVector(d,hit?Math.max(.9,Math.min(2.8,hit.distance-.2)):2.8);C.lookAt(to);me.bones.head.scale.setScalar(1);
+  const a=me.yaw+(tab?spin:Math.sin(t*.35)*.5),far=tab=='guns'?1.8:2.8,to=me.p.clone().add(V(0,.8,0)),d=V(-Math.sin(a),.12,-Math.cos(a)).normalize(),hit=oct.rayIntersect(new T.Ray(to,d));
+  C.position.copy(to).addScaledVector(d,hit?Math.max(.9,Math.min(far,hit.distance-.2)):far);C.lookAt(to);me.bones.head.scale.setScalar(1);
 }
-function pane(html){const p=$('pane');p.innerHTML=html+'<button id="back">BACK</button>';p.style.display='block';$('back').onclick=()=>p.style.display='none'}
-function shop(){
-  pane('<h2>Weapons</h2><div class="row"><button class="on">cowboy-bow</button></div><h2>Fur skins (free for now)</h2><div class="row">'+Object.keys(SKINS).map(n=>`<button data-s="${n}" class="${n==cfg.skin?'on':''}">${n}</button>`).join('')+'</div>');
-  for(const b of $('pane').querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);shop()};
+let tab=null,spin=0,drag=null;
+function pane(html,isShop){const p=$('pane');p.innerHTML=html+'<button id="back">BACK</button>';p.className=isShop?'shop':'';p.style.display='block';$('side').style.visibility=isShop?'hidden':'';
+  $('back').onclick=()=>{p.style.display='none';$('side').style.visibility='';tab=null;spin=0}}
+function shop(next){
+  tab=next;const on=c=>c?'on':'';
+  pane(`<div class="row"><button data-t="chars" class="${on(tab=='chars')}">CHARACTERS</button><button data-t="guns" class="${on(tab=='guns')}">WEAPONS</button></div>`+(tab=='chars'
+    ?'<h2>McKenzie</h2><p>Fur color</p><div class="row">'+Object.keys(SKINS).map(n=>`<button data-s="${n}" class="${on(n==cfg.skin)}">${n}</button>`).join('')+'</div>'
+    :'<h2>bow</h2><p>2 shells<br>1 m: one-shot<br>2 m: medium damage<br>Headshots up to 5 m</p><div class="row"><button class="on">EQUIPPED</button></div>')+'<p>Drag the character to turn it</p>',true);
+  for(const b of $('pane').querySelectorAll('[data-t]'))b.onclick=()=>shop(b.dataset.t);
+  for(const b of $('pane').querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);shop(tab)};
 }
+$('menu').onpointerdown=e=>{if(tab&&e.target==$('menu'))drag=e.clientX};
+addEventListener('pointermove',e=>{if(drag!=null){spin-=(e.clientX-drag)*.01;drag=e.clientX}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
 $('play').onclick=()=>{closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{})};
-$('shop').onclick=shop;$('mb').onclick=openMenu;
+$('shop').onclick=()=>shop('chars');$('mb').onclick=openMenu;
 $('opts').onclick=()=>{
   pane(`<h2>Sound</h2><input id="vol" type="range" min="0" max="1" step=".05" value="${cfg.vol}"><h2>Look speed</h2><input id="sens" type="range" min=".4" max="2" step=".1" value="${cfg.sens}"><br><br>`);
   for(const k of['vol','sens'])$(k).oninput=e=>{cfg[k]=+e.target.value;save()};
@@ -294,11 +309,28 @@ $('opts').onclick=()=>{
 $('quit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();window.close();$('bye').style.display='block'};
 $('again').onclick=()=>$('bye').style.display='none';
 
+function ai(a,dt){
+  a.think=(a.think||0)-dt;a.cool=(a.cool??2)-dt;
+  const to=me.p.clone().sub(a.p),d=Math.hypot(to.x,to.z),eye=a.p.clone().add(V(0,eyeH,0)),line=me.p.clone().add(V(0,eyeH,0)).sub(eye),len=line.length();
+  const wall=oct.rayIntersect(new T.Ray(eye,line.normalize())),sees=!me.dead&&d<16&&!(wall&&wall.distance<len);
+  if(a.think<=0){a.think=.6+Math.random()*1.2;a.side=Math.random()<.5?-1:1;a.head=rnd(6.3);if(sees&&a.ground&&Math.random()<.2)a.v.y=7}
+  let dir,speed=2.2;
+  if(sees){const f=V(to.x,0,to.z).normalize(),s=V(-f.z,0,f.x).multiplyScalar(a.side),go=a.hp<40?-1:d>3.5?1:d<1.8?-.6:0;
+    dir=f.clone().multiplyScalar(go).addScaledVector(s,go?.4:1).normalize();speed=3.4;a.yaw=Math.atan2(-to.x,-to.z);
+    if(d<6&&a.cool<=0&&me.safe<=0){a.cool=1.8+Math.random()*1.4;a.kv+=16;play('shot');puff(a.gun.localToWorld(V(0,0,-.55)),0xffd23a,5);
+      if(Math.random()<.65){const n=Math.round(damage(len)*.5);popup(me.p.clone().add(V(0,1,0)).addScaledVector(f,-.5),String(n),'#ff5555',.3);hurt(me,n,f.clone().multiplyScalar(-2))}}
+  }else{a.cool=Math.max(a.cool,.7);dir=V(-Math.sin(a.head||0),0,-Math.cos(a.head||0));a.yaw=a.head||0}
+  const next=a.p.clone().addScaledVector(dir,1.2).add(V(0,1,0)),floor=oct.rayIntersect(new T.Ray(next,V(0,-1,0)));
+  if(!floor||floor.distance>5||next.x<box.min.x+1||next.x>box.max.x-1||next.z<box.min.z+1||next.z>box.max.z-1){dir.set(-a.p.x,0,-a.p.z).normalize();a.head=Math.atan2(-dir.x,-dir.z)}
+  const k=Math.min(1,dt*(a.ground?5:1));a.v.x+=(dir.x*speed-a.v.x)*k;a.v.z+=(dir.z*speed-a.v.z)*k;
+}
 function step(dt,t){
+  if(me&&!menu)me.safe-=dt;
   const ix=menu?0:move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=menu?0:move.y+(keys.KeyS||0)-(keys.KeyW||0);
   for(const a of actors){
     if(a.dead){a.dead+=dt;ragdoll(a,Math.min(dt,.02));if(a!=me&&a.dead>5)place(a,true);continue}
     if(a==me&&!menu){a.yaw=yaw;a.pitch=pitch;const w=V(ix,0,iz).clampLength(0,1).multiplyScalar(6).applyAxisAngle(UP,yaw),k=Math.min(1,dt*(a.ground?9:1.5));a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k}
+    else if(a!=me&&!menu)ai(a,dt);
     else{a.v.x*=1-dt*4;a.v.z*=1-dt*4}
     move3(a,dt);if(!a.dead){pose(a,dt);walkPaint(a)}
   }
@@ -343,7 +375,7 @@ try{
   eyeH=1.3+1.3*.05+.08;gunModel=fixGun(w);
   me=actor();place(me);for(let i=0;i<3;i++)place(actor(),true);hud();
   let last=performance.now();
-  R.setAnimationLoop(now=>{const dt=Math.min(.033,(now-last)/1000);last=now;step(dt,now/1000);R.render(S,C)});
+  R.setAnimationLoop(now=>{const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;step(dt,now/1000);R.render(S,C)});
   skin(cfg.skin);openMenu();ready();
 }catch(e){fail(e);$('hud').textContent='Error: '+e.message;console.error(e)}
 </script></body></html>
