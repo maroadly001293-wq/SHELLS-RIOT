@@ -24,6 +24,7 @@ function step(dt,t){
   const ix=menu?0:move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=menu?0:move.y+(keys.KeyS||0)-(keys.KeyW||0);
   for(const a of actors){
     if(a.dead){a.dead+=dt;ragdoll(a,Math.min(dt,.02));if(a!=me&&a.dead>(TRAIN?2:5))place(a,true);continue}
+    if(a.stun>0){stunned(a,dt);continue}
     if(a==me&&!menu){a.yaw=yaw;a.pitch=pitch;const w=V(ix,0,iz).clampLength(0,1).multiplyScalar(6).applyAxisAngle(UP,yaw),k=Math.min(1,dt*(a.ground?9:1.5));a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k}
     else if(a!=me&&!menu)ai(a,dt);
     else{a.v.x*=1-dt*4;a.v.z*=1-dt*4}

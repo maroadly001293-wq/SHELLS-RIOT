@@ -107,7 +107,11 @@ LINKS.push(['upperarm_l','upperarm_r'],['thigh_l','thigh_r'],['head','upperarm_l
 const frame=p=>{const u=p.spine_03.clone().sub(p.pelvis).normalize(),r=p.upperarm_r.clone().sub(p.upperarm_l);r.addScaledVector(u,-r.dot(u)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(r,u,r.clone().cross(u)))};
 function die(a,push){
   drop(a,V(rnd(3),3,rnd(3)));
-  a.dead=.001;a.sh.visible=false;a.rel=-1;a.kick=a.kv=0;a.hp=0;
+  a.dead=.001;a.hp=0;limp(a,push);
+}
+// go floppy (death, or a hammer hit)
+function limp(a,push){
+  a.sh.visible=false;a.rel=-1;a.kick=a.kv=0;
   if(a.sus){a.wreck.visible=a.big.visible=a.gun.visible=false;a.rag={p:{pelvis:a.sus.root.position.clone()},v:V(),spin:V(),t:0};return}const p={};for(const n in a.bones)p[n]=at(a,n);
   const old={};for(const n in p)old[n]=p[n].clone().addScaledVector(push,-1/60).add(V(rnd(.04),rnd(.04),rnd(.04)));
   reset(a);a.root.position.set(0,0,0);a.root.quaternion.identity();a.root.updateMatrixWorld(true);

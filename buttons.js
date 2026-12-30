@@ -1,6 +1,6 @@
 'use strict';
 // ---- button layout editor: move, resize, copy (max 2 per button) ----
-const IDS=['fire','jump','rel','sw','view','ko','mb','ins'],MAX=2;
+const IDS=['fire','jump','rel','sw','view','ko','mb','ins','bonk'],MAX=2;
 const base=Object.fromEntries([...IDS,'joy'].map(id=>[id,$(id).style.cssText]));
 let sel=null,grab=null;
 function put(el,p){Object.assign(el.style,{left:p.x*innerWidth+'px',top:p.y*innerHeight+'px',right:'auto',bottom:'auto',margin:0,transform:`translate(-50%,-50%) scale(${p.s})`})}
