@@ -51,7 +51,7 @@ function foamStep(dt){
     const k=Math.max(0,m.t/m.life);m.material.opacity=Math.min(.9,k*1.6);if(m.geometry!=foamParts.foam_puddle.geometry)m.scale.setScalar(m.size*(1.6-.6*k));
     const j=foam.indexOf(m);if(m.t<0&&j>=0){S.remove(m);m.material.dispose();foam.splice(j,1);if(j<i)i--}}
   if(!hiss)return;let vol=0;
-  for(const a of actors){if(!a.sus)continue;const lvl=a.dead&&a.dead<3.2?.7:0;
+  for(const a of actors){if(!a.sus||a.sus.king)continue;const lvl=a.dead&&a.dead<3.2?.7:0;
     vol=Math.max(vol,lvl/(1+C.position.distanceTo(a.sus.root.position)*.25))}
   hiss.gain.gain.setTargetAtTime(menu?0:vol*cfg.vol,hiss.ctx.currentTime,.05);
 }

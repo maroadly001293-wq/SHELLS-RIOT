@@ -71,6 +71,7 @@ function fire(){
   ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
   const dir=C.getWorldDirection(V()),from=C.position.clone();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
+  if(me.wep=='chess')spray(me,dir);
   const hits=new Map();
   for(let i=0;i<WEAPON.pellets;i++){
     const s=spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
@@ -88,7 +89,7 @@ function fire(){
     if(h.head)popup(h.point,'999!!! HEAD SHOT','#ff1717',.55);
     else popup(h.point,String(d),d<20?'#ffffff':d<40?'#ffe100':d<65?'#ff8c00':'#ff4fd8',.3+Math.min(d,100)*.002);
     a.sus||juice(h.point,dir,h.head?50:8+Math.min(30,d/3|0));
-    hurt(a,h.head?999:d,h.push,me,'bow');
+    hurt(a,h.head?999:d,h.push,me,me.wep);
   }
   hud();if(!ammo)setTimeout(reload,450);
 }

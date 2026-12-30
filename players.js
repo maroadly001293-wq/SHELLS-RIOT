@@ -66,7 +66,8 @@ function pose(a,dt){
   const A=a.insp>0?keyframe('look',a.insp):keyframe(a.wep=='slug'?'slug':'bow',u);
   const gq=aimQ.clone().multiply(Q().setFromEuler(new T.Euler(kk*.7-rn*.3+A[4]-pull*1.6,rn*.75+bx*3+A[5],A[6]-kk*.18+pull*1.2,'YXZ')));
   const P=a.has?POSES[a.wep]:FISTS,G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
-  const grip=view(P.gun[0]-rn*.05+bx+A[1],P.gun[1]-rn*.07+by+kk*.05+A[2]-pull*.3,P.gun[2]+rn*.04+kk*.15+A[3]);
+  const front=a.sus?.king&&!(a==me&&fps&&!menu); // the King's gun floats right in front of him
+  const grip=view((front?0:P.gun[0])-rn*.05+bx+A[1],P.gun[1]-rn*.07+by+kk*.05+A[2]-pull*.3,P.gun[2]+rn*.04+kk*.15+A[3]);
   a.gun.quaternion.copy(gq);a.gun.position.copy(grip).sub(G.clone().applyQuaternion(gq));
   const onGun=p=>p.clone().applyQuaternion(gq).add(a.gun.position),rt=V(1,0,0).applyQuaternion(a.root.quaternion);
 
@@ -129,7 +130,7 @@ function ragdoll(a,dt){
 }
 function hurt(a,d,push=V(0,2,0),by,how){
   if(a.dead||wins||(TRAIN&&a==me))return;a.hp-=d;if(by)a.by=by,a.how=how;if(by==me&&a!=me)hitMark(a.hp<=0);a.v.add(push);
-  if(a.sus){foamBurst(a.p.clone().add(V(0,.9,0)),Math.min(24,4+d/4|0))}
+  if(a.sus&&!a.sus.king){foamBurst(a.p.clone().add(V(0,.9,0)),Math.min(24,4+d/4|0))}
   if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a,a.by);killFeed(a,a.by,a.how)}hud();
 }
 function place(a,away){

@@ -28,7 +28,7 @@ function fixGun(m){ // auto-orient the gun: muzzle forward
   const g=new T.Group();g.add(inner);inner.scale.setScalar(.85/s[a]);inner.position.set(0,0,0);return g;
 }
 
-const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${!me.has?'EMPTY HANDS: grab a weapon!':NAMES[me.wep]+' '+(me.wep=='slug'?(me.slug&&me.ammo?'●':'○'):me.wep=='bow'?'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo):'●')}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
+const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${!me.has?'EMPTY HANDS: grab a weapon!':NAMES[me.wep]+' '+(me.wep=='slug'?(me.slug&&me.ammo?'●':'○'):me.wep=='bow'||me.wep=='chess'?'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo):'●')}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
 const MATS={},mat=c=>MATS[c]??=new T.MeshBasicMaterial({color:c});
 const PUFF=new T.SphereGeometry(.07,6,4);
 function puff(p,color,n){for(let i=0;i<n;i++){const m=new T.Mesh(PUFF,mat(color));m.position.copy(p);m.v=V(rnd(7),rnd(7),rnd(7));m.t=.4;S.add(m);puffs.push(m)}}
