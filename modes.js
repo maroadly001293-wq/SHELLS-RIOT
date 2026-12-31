@@ -11,7 +11,7 @@ function makeSlug(s){
 }
 function boom(a){
   const vol=cfg.vol/(1+(a==me?0:C.position.distanceTo(a.p)*.12));
-  for(const r of[.62,.45]){const s=sfx.shot.cloneNode();s.preservesPitch=false;s.playbackRate=r;s.volume=Math.min(1,vol);s.play().catch(()=>{})}
+  for(const r of[.62,.45]){voice(sfx.shot,vol,r)}
   for(const o of actors){if(o==a||o.dead||o.p.distanceTo(a.p)>8)continue;
     if(o==me)ring();else{o.daze=.7;popup(at(o,'head'),'EEEE','#bfefff',.25)}}
 }

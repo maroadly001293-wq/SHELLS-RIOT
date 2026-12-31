@@ -84,9 +84,10 @@ function stuffing(a){
 const rookReady=a=>a.wep=='chess'&&a.has&&!a.dead&&!(a.rook>0)&&!(a.stun>0)&&!(a.charge>0);
 function callRook(a){
   if(!rookReady(a))return false;a.rook=ROOK.cd;a.charge=ROOK.delay;
-  const s=sfx.rook.cloneNode();s.volume=loud(a);s.play().catch(()=>{});
+  hush(a);const s=a.shout=sfx.rook.cloneNode();s.volume=loud(a);s.play().catch(()=>{});
   popup(a.p.clone().add(V(0,2,0)),'THE ROOOOOOK!!!','#ffd23a',.6);return true;
 }
+const hush=a=>{a.shout?.pause();a.shout=null};
 function launchRook(a){
   const dir=a==me?aim().dir:V(0,0,-1).applyAxisAngle(UP,a.yaw);
   const eye=a.p.clone().add(V(0,eyeH,0)),w=oct.rayIntersect(new T.Ray(eye,dir));
@@ -97,7 +98,7 @@ function launchRook(a){
 function boomRook(i){
   const r=rooks[i],p=r.g.position;rooks.splice(i,1);S.remove(r.g);r.g.material.dispose();
   for(const c of[0xffffff,0xffd23a,0xff5a1f,0x333333])puff(p,c,14);
-  popup(p.clone(),'CHECKMATE!','#ff5a1f',.7);const s=sfx.shot.cloneNode();s.preservesPitch=false;s.playbackRate=.45;s.volume=cfg.vol;s.play().catch(()=>{});
+  popup(p.clone(),'CHECKMATE!','#ff5a1f',.7);voice(sfx.shot,cfg.vol,.45);
   if(C.position.distanceTo(p)<8)SHAKE=.12;
   for(const a of actors){if(a.dead||a==r.by||a.team==r.by.team)continue;
     const to=a.p.clone().add(V(0,.8,0)).sub(p),d=to.length();if(d>ROOK.radius)continue;to.normalize();
@@ -122,7 +123,9 @@ bang=w=>{bang0(w=='chess'?'bow':w);
     if(ray.distanceSqToPoint(p)<.3&&(!wall||p.distanceTo(ray.origin)<wall.distance))boomRook(i)}
 };
 const clear0=clearItems;
-clearItems=()=>{clear0();for(const r of rooks)S.remove(r.g);rooks.length=0;for(const a of everyone)a.charge=0};
+clearItems=()=>{clear0();for(const r of rooks)S.remove(r.g);rooks.length=0;for(const a of everyone){a.charge=0;hush(a)}};
+const die1=die;
+die=(a,push)=>{a.charge=0;hush(a);if(a==me){a.rook=0;document.exitPointerLock?.()}die1(a,push)};
 
 // FIRE: tap = shoot, long press = rook (only while it is charged)
 let held=null;
@@ -131,18 +134,21 @@ fb.onpointerdown=e=>{e.stopPropagation();
   if(!me||!rookReady(me))return fire();
   clearTimeout(held?.t);held={id:e.pointerId,t:setTimeout(()=>{held=null;if(!menu)callRook(me)},ROOK.hold*1000)}};
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(held&&e.pointerId==held.id){clearTimeout(held.t);held=null;if(n=='pointerup')fire()}},true);
+addEventListener('blur',()=>{clearTimeout(held?.t);held=null});
 addEventListener('keydown',e=>{if(e.code=='KeyE'&&!menu)callRook(me)});
 
+let ringWas;
 const step1=step;
 step=(dt,t)=>{
   step1(dt,t);
   for(const a of everyone){
     if(!menu&&a.rook>0)a.rook-=dt;
-    if(a.charge>0){a.charge-=dt;if(a.dead||a.stun>0||a.wep!='chess'||!a.has)a.charge=0;else if(a.charge<=0){a.charge=0;launchRook(a)}}
+    if(a.charge>0){a.charge-=dt;if(a.dead||a.stun>0||a.wep!='chess'||!a.has){a.charge=0;hush(a)}else if(a.charge<=0){a.charge=0;launchRook(a)}}
+    if(a.shout&&(a.dead||a.stun>0))hush(a);
     stuffing(a);
   }
   flyRooks(dt);
-  const ring=fb.querySelector('i');
+  const state=me.wep+Math.ceil(Math.max(0,me.rook||0)*5);if(state==ringWas)return;ringWas=state;
   document.querySelectorAll('.ctl[data-k="fire"] i').forEach(i=>{i.style.display=me.wep=='chess'?'':'none';
     i.style.boxShadow=me.rook>0?'none':'0 0 14px 6px #ffd23a';i.style.background=me.rook>0?`conic-gradient(transparent ${100-me.rook/ROOK.cd*100}%,#0008 0)`:''});
 };

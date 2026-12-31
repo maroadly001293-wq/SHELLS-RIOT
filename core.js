@@ -7,7 +7,14 @@ const sun=new T.DirectionalLight(0xfff0cc,1.8);sun.position.set(20,40,10);S.add(
 const size=()=>{R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix()};onresize=size;size();
 document.getElementById('fix').onclick=repair;
 const sfx={};for(const n of['shot','reload','pump'])sfx[n]=new Audio(URLS[n+'.mp3']);
-const play=n=>{const s=sfx[n].cloneNode();s.volume=cfg.vol;s.play().catch(()=>{})};
+const voices=new Map(); // a few reusable players per sound instead of a new one every time
+function voice(base,volume,rate=1){
+  let list=voices.get(base);if(!list)voices.set(base,list=[]);
+  let s=list.find(a=>a.paused||a.ended);
+  if(!s){s=list.length<6?base.cloneNode():list.shift();list.push(s)}
+  s.pause();s.currentTime=0;s.preservesPitch=rate==1;s.playbackRate=rate;s.volume=Math.min(1,volume);s.play().catch(()=>{});
+}
+const play=n=>voice(sfx[n],cfg.vol);
 // per-weapon stats
 const WEAPON={name:'bow',pellets:10,shells:2,spreadNear:.08,spreadFar:.18,push:4,reload:1.4};
 const HEAD_UP=.14,HEAD_R=.23,everyone=[],puffs=[],actors=[];

@@ -56,8 +56,8 @@ function launch(o,by,f){
   if(o.sus){o.rag.v.copy(push);o.rag.spin.set(rnd(14),rnd(14),rnd(14))}
   else if(o.rag.old.head)o.rag.old.head.addScaledVector(f,-.09); // head goes first: tumble
   o.v.set(0,0,0);
-  const s=sfx.bonk.cloneNode();s.volume=loud(o);s.play().catch(()=>{});
-  quiet(o);o.song=new Audio(URLS['dizzy.mp3']);o.song.volume=loud(o);o.song.play().catch(()=>{});o.songT=0;
+  voice(sfx.bonk,loud(o));
+  quiet(o);o.song=o.dizzy??=new Audio(URLS['dizzy.mp3']);o.song.currentTime=0;o.song.volume=loud(o);o.song.play().catch(()=>{});o.songT=0;
   if(o==me||by==me)SHAKE=.1;
   if(by==me)hitMark(false);
 }
@@ -137,6 +137,7 @@ function hammerFrame(a,dt,now){
   if(a.stun>0&&!a.dead&&actors.includes(a))spinHalo(a,now);else if(a.halo)a.halo.visible=false;
 }
 
+let shadeWas;
 const step0=step;
 step=(dt,t)=>{
   if(me&&locked(me))busy=Math.max(busy,.1);
@@ -148,6 +149,7 @@ step=(dt,t)=>{
     const c=me.rag.p.pelvis,back=V(Math.sin(me.yaw),0,Math.cos(me.yaw)).multiplyScalar(3).add(V(0,1.6,0)),len=back.length(),n=back.normalize(),w=oct.rayIntersect(new T.Ray(c.clone(),n));
     C.position.copy(c).addScaledVector(n,w&&w.distance<len?Math.max(.3,w.distance-.2):len);C.lookAt(c);$('x').style.display='none'}
   else if(me.trip>0&&!me.dead){const k=Math.sin((1-me.trip/HAM.trip)*Math.PI);C.position.y-=k*.5;C.rotateX(-k*.5);C.rotateZ(k*.25)}
+  const state=Math.ceil((me.cd||0)*5);if(state==shadeWas)return;shadeWas=state;
   const shade=`conic-gradient(transparent ${100-(me.cd||0)/HAM.cd*100}%,#000a 0)`;
   document.querySelectorAll('.ctl[data-k="bonk"] i').forEach(i=>i.style.background=shade);
 };

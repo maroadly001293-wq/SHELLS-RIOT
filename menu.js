@@ -7,20 +7,27 @@ for(const [id,f] of[['sw',toggle],['fire',fire],['jump',jump],['rel',reload],['v
 
 R.domElement.onpointerdown=e=>{
   const fx=cfg.layout?.joy?.[0],near=fx&&Math.hypot(e.clientX-fx.x*innerWidth,e.clientY-fx.y*innerHeight)<75*fx.s;
-  if(!joy&&(fx?near:e.clientX<innerWidth/2)){joy={id:e.pointerId,x:fx?fx.x*innerWidth:e.clientX,y:fx?fx.y*innerHeight:e.clientY,r:55*(fx?fx.s:1)};if(!fx)Object.assign($('joy').style,{display:'block',left:joy.x-59+'px',top:joy.y-59+'px'})}
-  else{look={id:e.pointerId,x:e.clientX,y:e.clientY};if(e.pointerType=='mouse')fire()}};
+  const mouse=e.pointerType=='mouse';
+  if(mouse&&!LAB&&!menu&&!document.pointerLockElement){try{R.domElement.requestPointerLock()?.catch?.(()=>{})}catch{}}
+  if(!mouse&&!joy&&(fx?near:e.clientX<innerWidth/2)){joy={id:e.pointerId,x:fx?fx.x*innerWidth:e.clientX,y:fx?fx.y*innerHeight:e.clientY,r:55*(fx?fx.s:1)};if(!fx)Object.assign($('joy').style,{display:'block',left:joy.x-59+'px',top:joy.y-59+'px'})}
+  else{look={id:e.pointerId,x:e.clientX,y:e.clientY};if(mouse&&e.button==0)fire()}};
+R.domElement.oncontextmenu=e=>e.preventDefault();
+const turn=(dx,dy,k)=>{yaw-=dx*k*cfg.sens;pitch=T.MathUtils.clamp(pitch-dy*k*cfg.sens,-1.45,1.3)};
 onpointermove=e=>{
+  if(document.pointerLockElement&&e.pointerType=='mouse'){if(!menu)turn(e.movementX,e.movementY,.0025);return}
   if(joy&&e.pointerId==joy.id){move.x=T.MathUtils.clamp((e.clientX-joy.x)/joy.r,-1,1);move.y=T.MathUtils.clamp((e.clientY-joy.y)/joy.r,-1,1)}
   if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*.006*cfg.sens;pitch=T.MathUtils.clamp(pitch-(e.clientY-look.y)*.005*cfg.sens,-1.45,1.3);look.x=e.clientX;look.y=e.clientY}};
 onpointerup=onpointercancel=e=>{if(joy&&e.pointerId==joy.id){joy=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none'}if(look&&e.pointerId==look.id)look=null};
-onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyQ')toggle();if(e.code=='KeyV')fps=!fps};onkeyup=e=>keys[e.code]=0;
+onkeydown=e=>{if(menu)return;keys[e.code]=1;if(e.code=='Space')jump();if(e.code=='KeyR')reload();if(e.code=='KeyQ')toggle();if(e.code=='KeyV')fps=!fps;if(e.code=='KeyM')openMenu()};onkeyup=e=>keys[e.code]=0;
+// leaving the window must not leave a key or the stick held down
+addEventListener('blur',()=>{for(const k in keys)keys[k]=0;joy=look=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none'});
 
 
 let menu=false;const SKINS={Snow:null,'Cotton Candy':0xff9fd0,Midnight:0x55557a,Golden:0xffc83d};
 let cfg={vol:1,sens:1,skin:'Snow',char:'mckenzie'};try{Object.assign(cfg,JSON.parse(localStorage.getItem('sr-cfg')))}catch{}
 const save=()=>{try{localStorage.setItem('sr-cfg',JSON.stringify(cfg))}catch{}};
 function skin(n){cfg.skin=n;save();me.body.traverse(o=>{if(o.isMesh&&o.material.name=='Material.001'){o.userData.base??=o.material.color.getHex();o.material.color.set(SKINS[n]??o.userData.base)}})}
-function openMenu(){if(me.dead)respawn();menu=true;joy=look=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none';document.body.classList.add('menu')}
+function openMenu(){if(me.dead)respawn();menu=true;document.exitPointerLock?.();joy=look=null;move={x:0,y:0};if(!cfg.layout?.joy)$('joy').style.display='none';document.body.classList.add('menu')}
 function closeMenu(){menu=false;C.clearViewOffset();document.body.classList.remove('menu')}
 function menuCam(t){
   const w=innerWidth,h=innerHeight;w>h?C.setViewOffset(w,h,-w*.2,0,w,h):C.setViewOffset(w,h,0,h*.22,w,h);

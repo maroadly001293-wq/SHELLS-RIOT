@@ -47,5 +47,5 @@ function step(dt,t){
   // flare-gun: crosshair fades when the target is out of blast range
   $('x').style.opacity=flare&&spread>WEAPON.spreadNear+.015?.4:1;
   $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
-  for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);m.material.dispose();puffs.splice(i,1)}}
+  for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
 }
