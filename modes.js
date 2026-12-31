@@ -24,7 +24,7 @@ const slugDamage=d=>d<=20?70:Math.max(40,70-(d-20)*1.5);
 function fireSlug(){
   if(!me.slug)return reload();me.ammo--;
   me.slug=0;busy=.5;me.kv+=34;boom(me);bang('slug');
-  const dir=C.getWorldDirection(V()),from=C.position.clone(),ray=new T.Ray(from,dir.clone().add(V(rnd(.006),rnd(.006),rnd(.006))).normalize()),wall=oct.rayIntersect(ray);
+  const {from,dir}=aim(),ray=new T.Ray(from,dir.clone().add(V(rnd(.006),rnd(.006),rnd(.006))).normalize()),wall=oct.rayIntersect(ray);
   me.v.addScaledVector(dir,-12);puff(me.gun.localToWorld(GRIP.clone().add(V(0,.06,-.84))),0xffd23a,14);
   let far=wall?wall.distance:80,got=null,head=false,point;
   for(const a of actors){if(a.team==0||a.dead)continue;
@@ -33,7 +33,7 @@ function fireSlug(){
     if((h||ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;head=h;point=q}}
   if(got){const d=head?999:Math.round(slugDamage(far));popup(point,head?'999!!! HEAD SHOT':String(d),head?'#ff1717':'#ff8c00',.55);got.sus||juice(point,dir,head?50:30);hurt(got,d,dir.clone().multiplyScalar(9).add(V(0,3,0)),me,'slug')}
   else if(wall)puff(wall.position,0xc98a3c,8);
-  hud();setTimeout(reload,500);
+  hud();me.wantReload=true;
 }
 // ---- maps and 4v4 team mode ----
 function hide(a){for(const o of[a.root,a.gun,a.sh,a.big,a.wreck,a.tag,...(a.sus?[a.sus.root,...a.sus.hands]:[])])o.visible=false}

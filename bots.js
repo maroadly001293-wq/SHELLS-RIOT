@@ -5,7 +5,7 @@ function ai(a,dt){
   a.think=(a.think||0)-dt;a.cool=(a.cool??2)-dt;
   a.daze-=dt;let foe=me,near=1e9;for(const o of actors){if(o.team==a.team||o.dead)continue;const l=o.p.distanceTo(a.p);if(l<near){near=l;foe=o}}
   const to=foe.p.clone().sub(a.p),d=Math.hypot(to.x,to.z),eye=a.p.clone().add(V(0,eyeH,0)),line=foe.p.clone().add(V(0,eyeH,0)).sub(eye),len=line.length();
-  const wall=oct.rayIntersect(new T.Ray(eye,line.normalize())),sees=!foe.dead&&d<(a.wep=='slug'?24:16)&&!(wall&&wall.distance<len);
+  const wall=oct.rayIntersect(new T.Ray(eye,line.normalize())),sees=near<1e9&&!foe.dead&&d<(a.wep=='slug'?24:16)&&!(wall&&wall.distance<len);
   if(a.think<=0){a.think=.6+Math.random()*1.2;a.side=Math.random()<.5?-1:1;a.head=rnd(6.3);if(sees&&a.ground&&Math.random()<.2)a.v.y=7}
   let dir,speed=2.2,loot=null;if(!a.has)for(const i of items)if(!loot||a.p.distanceTo(i.g.position)<a.p.distanceTo(loot))loot=i.g.position;
   if(loot){dir=V(loot.x-a.p.x,0,loot.z-a.p.z).normalize();speed=3.6;a.yaw=Math.atan2(-dir.x,-dir.z)}
@@ -40,7 +40,7 @@ function step(dt,t){
     else{const off=V(.7,.3,2.6).applyQuaternion(aimQ),len=off.length(),h=oct.rayIntersect(new T.Ray(C.position.clone(),off.clone().normalize()));C.position.addScaledVector(off.normalize(),h&&h.distance<len?Math.max(.2,h.distance-.2):len)}
   }
   feel(dt);
-  kick=Math.max(0,me.kick);busy-=dt;if(!menu&&!me.dead)spread+=(aimSpread()-spread)*Math.min(1,dt*10);
+  kick=Math.max(0,me.kick);busy-=dt;if(me.wantReload&&busy<=0){me.wantReload=false;reload()}if(!menu&&!me.dead)spread+=(aimSpread()-spread)*Math.min(1,dt*10);
   // ring radius on screen = pellet spread (36 of the 100 viewBox units)
   let ring=spread/2/Math.tan(T.MathUtils.degToRad(C.fov/2))*innerHeight/2,px=ring*100/36+kick*40;
   const flare=me.wep=='flare';if(flare)px=54+kick*40;if(me.wep=='slug')px=72+kick*40;

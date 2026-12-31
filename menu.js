@@ -37,7 +37,7 @@ function shop(next){
     :'<div class="row"><button data-w="bow" class="'+on(me.wep=='bow')+'">bow</button><button data-w="flare" class="'+on(me.wep=='flare')+'">flare-gun</button><button data-w="slug" class="'+on(me.wep=='slug')+'">Peanut Slugger</button><button data-w="chess" class="'+on(me.wep=='chess')+'">Chess Gun</button></div><p>'+(me.wep=='chess'?'2 handfuls of chessmen<br>Hold FIRE: THE ROOK (every 30 s)':me.wep=='slug'?'Sorry! Only ONE shell fits, because somebody stuffed the magazine with peanut butter!<br>70 damage up to 20 m<br>Headshots up to 25 m':me.wep=='bow'?'2 shells<br>1 m: one-shot<br>Headshots up to 5 m':'Very short range<br>Explodes every shot<br>Shoot the floor to fly')+'</p>')+'<p>Drag the character to turn it</p>',true);
   for(const b of $('pane').querySelectorAll('[data-t]'))b.onclick=()=>shop(b.dataset.t);
   for(const b of $('pane').querySelectorAll('[data-w]'))b.onclick=()=>{cfg.weapon=b.dataset.w;save();equip(me,cfg.weapon);shop(tab)};
-  for(const b of $('pane').querySelectorAll('[data-c]'))b.onclick=()=>{cfg.char=b.dataset.c;save();setChar(me,cfg.char=='suspect');shop(tab)};
+  for(const b of $('pane').querySelectorAll('[data-c]'))b.onclick=()=>{if(b.dataset.c!=cfg.char&&(me.dead||me.stun>0))respawn();cfg.char=b.dataset.c;save();setChar(me,cfg.char=='suspect');shop(tab)};
   for(const b of $('pane').querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);shop(tab)};
 }
 $('menu').onpointerdown=e=>{if(tab&&e.target==$('menu'))drag=e.clientX};

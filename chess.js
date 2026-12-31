@@ -3,7 +3,7 @@
 // delay: seconds between the shout starting and the rook leaving the barrel
 const ROOK={cd:30,hold:.8,delay:1.5,speed:8,life:5,radius:3};
 const rooks=[],PIECES={},AMMOSET=[];let kingModel;
-AMMO.chess=Infinity;NAMES.chess='Chess Gun';POSES.chess={...POSES.bow,gun:[.23,-.25,-.5],size:.82};
+AMMO.chess=Infinity;NAMES.chess='Chess Gun';POSES.chess??={...structuredClone(POSES.bow),gun:[.23,-.25,-.5],size:.82};
 const WHITE=new T.MeshStandardMaterial({color:0xf4efe2,roughness:.55}),BLACK=new T.MeshStandardMaterial({color:0x2c2a33,roughness:.45});
 sfx.rook=new Audio(URLS['rook.mp3']);
 
@@ -88,7 +88,7 @@ function callRook(a){
   popup(a.p.clone().add(V(0,2,0)),'THE ROOOOOOK!!!','#ffd23a',.6);return true;
 }
 function launchRook(a){
-  const dir=a==me?C.getWorldDirection(V()):V(0,0,-1).applyAxisAngle(UP,a.yaw);
+  const dir=a==me?aim().dir:V(0,0,-1).applyAxisAngle(UP,a.yaw);
   const eye=a.p.clone().add(V(0,eyeH,0)),w=oct.rayIntersect(new T.Ray(eye,dir));
   const g=piece('WR',.9,BLACK.clone());g.material.color.set(0xd8262c);g.material.emissive.set(0x551100);
   g.position.copy(eye).addScaledVector(dir,w?Math.max(.1,Math.min(1,w.distance-.45)):1);S.add(g);

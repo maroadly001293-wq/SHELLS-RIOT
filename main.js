@@ -29,8 +29,11 @@ try{
   template=new T.Group();const turn=new T.Group();h.position.y-=low-tall*.05;turn.add(h);turn.scale.setScalar(k);turn.rotation.y=Math.PI-Math.atan2(fwd.x,fwd.z);template.add(turn);
   eyeH=1.3+1.3*.05+.08;gunModel=fixGun(w);makeFlare(fl);
   for(let i=0;i<8;i++)everyone.push(actor());actors.length=0;me=everyone[0];me.team=0;setChar(everyone[1],true);setChar(everyone[5],true);setChar(everyone[2],'king');setChar(everyone[6],'king');setChar(me,cfg.char=='suspect');setMap(false);
+  let box_;const showError=e=>{ // one bad frame must not freeze the game; the tablet has no console, so show the text
+    if(!box_){box_=document.createElement('div');box_.style.cssText='position:fixed;left:8px;bottom:22px;z-index:20;font-size:12px;color:#fff;background:#a00c;padding:4px 8px;pointer-events:none';document.body.append(box_)}
+    if(box_.textContent!='ERROR: '+e.message){box_.textContent='ERROR: '+e.message;console.error(e)}};
   let last=performance.now();
-  R.setAnimationLoop(now=>{const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;step(dt,now/1000);R.render(S,C)});
+  R.setAnimationLoop(now=>{const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;try{step(dt,now/1000)}catch(e){showError(e)}R.render(S,C)});
   skin(cfg.skin);openMenu();ready();
 }catch(e){fail(e);$('hud').textContent='Error: '+e.message;console.error(e)}
 })();

@@ -2,7 +2,7 @@
 // POSE LAB: move hands and weapons with sliders, then download a new poses.js
 let LAB=false,labPart='gun';
 const DEFAULTS=JSON.stringify(POSES);
-try{const s=JSON.parse(localStorage.getItem('sr-poses'));if(s?.ver==POSE_VER)POSES=s.poses}catch{}
+try{const s=JSON.parse(localStorage.getItem('sr-poses'));if(s?.ver==POSE_VER)POSES={...POSES,...s.poses}}catch{}
 const lab=document.createElement('div');
 lab.style.cssText='display:none;left:8px;top:44px;z-index:7;width:250px;max-height:80vh;overflow:auto;background:#1d0d30e6;border-radius:14px;padding:10px;font-size:14px';
 document.body.append(lab);
@@ -20,7 +20,7 @@ lab.oninput=e=>{const {k,i}=e.target.dataset,P=POSES[me.wep],o=labPart=='gun'?P:
   if(+i<0)o[k]=v;else o[k][+i]=v;e.target.previousElementSibling.textContent=v.toFixed(2);keep()};
 lab.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   if(a=='done'){LAB=false;lab.style.display='none';return openMenu()}
-  if(a=='next'){equip(me,{bow:'flare',flare:'slug',slug:'bow'}[me.wep])}
+  if(a=='next'){equip(me,{bow:'flare',flare:'slug',slug:'chess',chess:'bow'}[me.wep])}
   else if(a=='reset'){POSES[me.wep]=JSON.parse(DEFAULTS)[me.wep];keep()}
   else if(a=='save'){
     // keep the game code, swap only the numbers

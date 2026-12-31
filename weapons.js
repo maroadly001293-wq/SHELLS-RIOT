@@ -4,11 +4,23 @@ const HEAD_RANGE=5,CURVE=[[1,100],[2,50],[5,20],[12,5]];
 function damage(d){if(d<=1)return 100;for(let i=1;i<CURVE.length;i++){const [a,x]=CURVE[i-1],[b,y]=CURVE[i];if(d<=b)return x+(y-x)*(d-a)/(b-a)}return 5}
 // spread follows what you look at: tight up close (<=2m), wide far away (>=15m)
 let spread=.14;
-function aimSpread(){
-  const ray=new T.Ray(C.position,C.getWorldDirection(V())),wall=oct.rayIntersect(ray),q=V();
+// shots start at the player's eye and go to whatever is under the crosshair,
+// so damage and range are the same in first and third person
+function aim(){
+  const look=C.getWorldDirection(V()),from=me.p.clone().add(V(0,eyeH,0));
+  const ray=new T.Ray(C.position.clone(),look);
+  ray.origin.addScaledVector(look,Math.max(0,from.clone().sub(C.position).dot(look))); // ignore what is behind the player
+  const wall=oct.rayIntersect(ray),q=V();
   let d=wall?wall.distance:60;
   for(const a of actors){if(a.team==0||a.dead)continue;
-    if(ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)d=Math.min(d,q.distanceTo(C.position))}
+    const c=at(a,'head').add(V(0,HEAD_UP,0));
+    if(ray.distanceSqToPoint(c)<HEAD_R*HEAD_R){ray.closestPointToPoint(c,q);d=Math.min(d,q.distanceTo(ray.origin))}
+    if(ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)d=Math.min(d,q.distanceTo(ray.origin))}
+  const to=ray.at(d,V()).sub(from),dist=to.length();
+  return{from,dist,dir:dist>.3?to.divideScalar(dist):look};
+}
+function aimSpread(){
+  const d=aim().dist;
   return T.MathUtils.mapLinear(T.MathUtils.clamp(d,2,15),2,15,WEAPON.spreadNear,WEAPON.spreadFar);
 }
 // ---- flare-gun: blows up on every shot ----
@@ -34,7 +46,7 @@ function crosshair(w){
 }
 function fireFlare(){
   busy=2.1;me.ammo--;me.ft=0;me.thrown=0;me.kv+=30;bang('flare');play('shot');play('pump');
-  const dir=C.getWorldDirection(V()),from=C.position.clone(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
+  const {from,dir}=aim(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
   for(const c of[0xffffff,0xffd23a,0xff5a1f,0xd8262c,0x555555])puff(mz,c,7);
   // blast jump: shooting a near surface launches you the opposite way
   if(wall&&wall.distance<3.2){me.v.addScaledVector(dir,-16);if(dir.y<-.5)me.v.y=-dir.y*16;me.ground=false;puff(wall.position,0xff8c00,14)}
@@ -48,7 +60,7 @@ function fireFlare(){
   me.wreck.visible=true;me.gun.visible=false;hud();
 }
 function throwWreck(){
-  const m=wreckModel.clone(),dir=C.getWorldDirection(V()),p=me.wreck.localToWorld(GRIP.clone());
+  const m=wreckModel.clone(),dir=aim().dir,p=me.wreck.localToWorld(GRIP.clone());
   m.children[0].position.copy(GRIP).negate();const g=new T.Group();g.add(m);g.position.copy(p);S.add(g);
   debris.push({g,v:dir.multiplyScalar(17).add(V(0,2.5,0)),t:0,bounced:false,hit:false});me.wreck.visible=false;
 }
@@ -69,7 +81,7 @@ function flyDebris(dt){
 function fire(){
   if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
   ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
-  const dir=C.getWorldDirection(V()),from=C.position.clone();me.v.addScaledVector(dir,-WEAPON.push);
+  const {from,dir}=aim();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
   if(me.wep=='chess')spray(me,dir);
   const hits=new Map();
@@ -91,5 +103,5 @@ function fire(){
     a.sus||juice(h.point,dir,h.head?50:8+Math.min(30,d/3|0));
     hurt(a,h.head?999:d,h.push,me,me.wep);
   }
-  hud();if(!ammo)setTimeout(reload,450);
+  hud();if(!ammo)me.wantReload=true;
 }
