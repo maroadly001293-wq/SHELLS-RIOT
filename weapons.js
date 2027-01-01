@@ -12,7 +12,7 @@ function aim(){
   ray.origin.addScaledVector(look,Math.max(0,from.clone().sub(C.position).dot(look))); // ignore what is behind the player
   const wall=oct.rayIntersect(ray),q=V();
   let d=wall?wall.distance:60;
-  for(const a of actors){if(a.team==0||a.dead)continue;
+  for(const a of actors){if(a.team==me.team||a.dead)continue;
     const hb_=hitbox(a),c=hb_.head;
     if(c&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R){ray.closestPointToPoint(c,q);d=Math.min(d,q.distanceTo(ray.origin))}
     if(ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)d=Math.min(d,q.distanceTo(ray.origin))}
@@ -53,7 +53,7 @@ function fireFlare(){
   // blast jump: shooting a near surface launches you the opposite way
   if(wall&&wall.distance<3.2){me.v.addScaledVector(dir,-16);if(dir.y<-.5)me.v.y=-dir.y*16;me.ground=false;puff(wall.position,0xff8c00,14)}
   else me.v.addScaledVector(dir,-5);
-  for(const a of actors){if(a.team==0||a.dead)continue;
+  for(const a of actors){if(a.team==me.team||a.dead)continue;
     const to=a.p.clone().add(V(0,eyeH*.6,0)).sub(from),d=to.length();to.normalize();
     if(d>3.5||to.dot(dir)<.85||(wall&&wall.distance<d-.6))continue;
     const n=Math.round(d<=2?100:T.MathUtils.mapLinear(d,2,3.5,90,40)),pt=at(a,'spine_03');
@@ -71,7 +71,7 @@ function flyDebris(dt){
     for(let n=0;n<3;n++){const h=dt/3;d.v.y-=20*h;d.g.position.addScaledVector(d.v,h);
       const c=oct.sphereIntersect(new T.Sphere(d.g.position,.14));
       if(c){d.g.position.addScaledVector(c.normal,c.depth);const into=d.v.dot(c.normal);if(into<0){d.v.addScaledVector(c.normal,-1.4*into).multiplyScalar(.7);d.bounced=true}}
-      if(!d.hit&&d.v.length()>3)for(const a of actors){if(a.dead||(a==me&&!d.bounced)||(a!=me&&a.team==0))continue;
+      if(!d.hit&&d.v.length()>3)for(const a of actors){if(a.dead||(a==me&&!d.bounced)||(a!=me&&a.team==me.team))continue;
         if(new T.Line3(a.p.clone().add(V(0,.2,0)),a.p.clone().add(V(0,eyeH,0))).closestPointToPoint(d.g.position,true,V()).distanceTo(d.g.position)<.45){
           const dmg=5+Math.floor(Math.random()*11);popup(d.g.position.clone(),String(dmg),'#ffffff',.35);
           hurt(a,dmg,d.v.clone().multiplyScalar(.15),a==me?undefined:me,'flare');d.v.multiplyScalar(-.3);d.hit=true;break}}
@@ -81,8 +81,8 @@ function flyDebris(dt){
   }
 }
 function fire(){
-  if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='twin')return fireTwin();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
-  ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
+  if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='twin')return fireTwin();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!me.mag)return reload();
+  me.mag--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
   const {from,dir}=aim();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);
   if(me.wep=='chess')spray(me,dir);
@@ -90,7 +90,7 @@ function fire(){
   for(let i=0;i<WEAPON.pellets;i++){
     const s=spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
     let far=wall?wall.distance:60,got=null,point=V(),head=false;
-    for(const a of actors){if(a.team==0||a.dead)continue;
+    for(const a of actors){if(a.team==me.team||a.dead)continue;
       const q=V(),hb_=hitbox(a),c=hb_.head,onHead=!!c&&c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
       if(onHead)ray.closestPointToPoint(c,q);
       if((onHead||ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;point=q;head=onHead}}
@@ -105,5 +105,5 @@ function fire(){
     a.sus||juice(h.point,dir,h.head?50:8+Math.min(30,d/3|0));
     hurt(a,h.head?999:d,h.push,me,me.wep);
   }
-  hud();if(!ammo)me.wantReload=true;
+  hud();if(!me.mag)me.wantReload=true;
 }

@@ -7,6 +7,7 @@ const lab=document.createElement('div');
 lab.style.cssText='display:none;left:8px;top:44px;z-index:7;width:250px;max-height:80vh;overflow:auto;background:#1d0d30e6;border-radius:14px;padding:10px;font-size:14px';
 document.body.append(lab);
 function drawLab(){
+  if(!POSES[me.wep])equip(me,'bow');
   const P=POSES[me.wep],o=labPart=='gun'?P:P[labPart];
   const row=(label,key,i,min,max)=>`<label style="display:block">${label} <b>${(i<0?o[key]:o[key][i]).toFixed(2)}</b><input type="range" data-k="${key}" data-i="${i}" min="${min}" max="${max}" step=".005" value="${i<0?o[key]:o[key][i]}" style="width:100%"></label>`;
   const btn=(a,t,on)=>`<button data-a="${a}" style="position:static;width:auto;height:36px;border-radius:8px;margin:2px;padding:0 8px;font-size:13px;${on?'background:#fff':''}">${t}</button>`;
@@ -16,12 +17,12 @@ function drawLab(){
   lab.innerHTML=h+btn('next','Next gun')+btn('reset','Reset gun')+btn('save','DOWNLOAD')+btn('done','DONE');
 }
 const keep=()=>{try{localStorage.setItem('sr-poses',JSON.stringify({ver:POSE_VER,poses:POSES}))}catch{}};
-lab.oninput=e=>{const {k,i}=e.target.dataset,P=POSES[me.wep],o=labPart=='gun'?P:P[labPart],v=+e.target.value;
+lab.oninput=e=>{const {k,i}=e.target.dataset,P=POSES[me.wep];if(!P)return;const o=labPart=='gun'?P:P[labPart],v=+e.target.value;
   if(+i<0)o[k]=v;else o[k][+i]=v;e.target.previousElementSibling.textContent=v.toFixed(2);keep()};
 lab.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   if(a=='done'){LAB=false;lab.style.display='none';return openMenu()}
-  if(a=='next'){equip(me,{bow:'flare',flare:'slug',slug:'chess',chess:'bow'}[me.wep])}
-  else if(a=='reset'){POSES[me.wep]=JSON.parse(DEFAULTS)[me.wep];keep()}
+  if(a=='next'){equip(me,{bow:'flare',flare:'slug',slug:'chess',chess:'bow'}[me.wep]||'bow')}
+  else if(a=='reset'){if(POSES[me.wep])POSES[me.wep]=JSON.parse(DEFAULTS)[me.wep];keep()}
   else if(a=='save'){
     // keep the game code, swap only the numbers
     fetch('poses.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{
@@ -30,4 +31,4 @@ lab.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   }else labPart=a;
   drawLab();
 };
-function openLab(){$('back').click();if(team)setMap(false);closeMenu();LAB=true;fps=true;lab.style.display='block';drawLab()}
+function openLab(){$('back').click();if(team)setMap(false);closeMenu();LAB=true;fps=true;if(!POSES[me.wep])equip(me,'bow');lab.style.display='block';drawLab()}

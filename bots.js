@@ -8,7 +8,7 @@ function think(a,dt){
   if(TRAIN){a.v.x=a.v.z=0;return}
   if(LAB){a.v.x=a.v.z=0;return}
   a.think=(a.think||0)-dt;a.cool=(a.cool??2)-dt;
-  a.daze-=dt;let foe=me,near=1e9;for(const o of actors){if(o.team==a.team||o.dead)continue;const l=o.p.distanceTo(a.p);if(l<near){near=l;foe=o}}
+  a.daze=(a.daze||0)-dt;let foe=me,near=1e9;for(const o of actors){if(o.team==a.team||o.dead)continue;const l=o.p.distanceTo(a.p);if(l<near){near=l;foe=o}}
   const to=foe.p.clone().sub(a.p),d=Math.hypot(to.x,to.z),eye=a.p.clone().add(V(0,eyeH,0)),line=foe.p.clone().add(V(0,eyeH,0)).sub(eye),len=line.length();
   const wall=oct.rayIntersect(new T.Ray(eye,line.normalize())),sees=near<1e9&&!foe.dead&&d<(a.wep=='slug'?24:16)&&!(wall&&wall.distance<len);
   if(a.think<=0){a.think=.6+Math.random()*1.2;a.side=Math.random()<.5?-1:1;a.head=rnd(6.3);if(sees&&a.ground&&Math.random()<.2)a.v.y=7}
@@ -16,7 +16,7 @@ function think(a,dt){
   if(loot){dir=V(loot.x-a.p.x,0,loot.z-a.p.z).normalize();speed=3.6;a.yaw=Math.atan2(-dir.x,-dir.z)}
   else if(sees&&a.has){const f=V(to.x,0,to.z).normalize(),s=V(-f.z,0,f.x).multiplyScalar(a.side),fl=a.wep=='flare',go=a.hp<40?-1:d>(fl?2.4:3.5)?1:d<(fl?1.2:1.8)?-.6:0;
     dir=f.clone().multiplyScalar(go).addScaledVector(s,go?.4:1).normalize();speed=3.4;a.yaw=Math.atan2(-to.x,-to.z);
-    if(d<(a.wep=='slug'?22:fl?3.2:6)&&a.cool<=0&&foe.safe<=0&&!(a.daze>0)){const big=a.wep=='slug';if(fl)a.ft=0;a.cool=(big?3.5:1.8)+Math.random()*1.4;a.kv+=big?30:16;big?boom(a):play('shot');if(a.wep=='chess')spray(a,f);puff(a.gun.localToWorld(V(0,0,-.55)),0xffd23a,5);
+    if(d<(a.wep=='slug'?22:fl?3.2:6)&&a.cool<=0&&foe.safe<=0&&!(a.daze>0)){const big=a.wep=='slug';if(fl)a.ft=0;a.cool=(big?3.5:1.8)+Math.random()*1.4;a.kv+=big?30:16;big?boom(a):play(a.wep=='twin'?'twin':'shot');if(a.wep=='chess')spray(a,f);puff(a.gun.localToWorld(V(0,0,-.55)),0xffd23a,5);
       if(Math.random()<(big?.4:.65)){const n=Math.round(big?slugDamage(len):fl?45:damage(len)*.5);popup(foe.p.clone().add(V(0,1,0)).addScaledVector(f,-.5),String(n),'#ff5555',.3);hurt(foe,n,f.clone().multiplyScalar(fl?7:-2),a,a.wep)}}
   }else{a.cool=Math.max(a.cool,.7);dir=V(-Math.sin(a.head||0),0,-Math.cos(a.head||0));if(team)dir.add(V(to.x,0,to.z).normalize()).normalize();a.yaw=Math.atan2(-dir.x,-dir.z)}
   const bump=oct.rayIntersect(new T.Ray(a.p.clone().add(V(0,.6,0)),dir));if(bump&&bump.distance<1)dir.applyAxisAngle(UP,a.side*1.6);

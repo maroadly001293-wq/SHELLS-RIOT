@@ -19,7 +19,7 @@ const deaf=document.createElement('div');
 deaf.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1';document.body.append(deaf);
 function ring(){
   deaf.style.opacity=.45;clearTimeout(deaf.t);deaf.t=setTimeout(()=>deaf.style.opacity=0,350);
-  if(!hiss)return;const c=hiss.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=4300;
+  const c=getAC(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=4300;
   g.gain.setValueAtTime(.12*cfg.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.7);
 }
 const slugDamage=d=>d<=20?70:Math.max(40,70-(d-20)*1.5);
@@ -29,7 +29,7 @@ function fireSlug(){
   const {from,dir}=aim(),ray=new T.Ray(from,dir.clone().add(V(rnd(.006),rnd(.006),rnd(.006))).normalize()),wall=oct.rayIntersect(ray);
   me.v.addScaledVector(dir,-12);puff(me.gun.localToWorld(GRIP.clone().add(V(0,.06,-.84))),0xffd23a,14);
   let far=wall?wall.distance:80,got=null,head=false,point;
-  for(const a of actors){if(a.team==0||a.dead)continue;
+  for(const a of actors){if(a.team==me.team||a.dead)continue;
     const q=V(),hb_=hitbox(a),c=hb_.head,h=!!c&&c.distanceTo(from)<=25&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
     if(h)ray.closestPointToPoint(c,q);
     if((h||ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;head=h;point=q}}

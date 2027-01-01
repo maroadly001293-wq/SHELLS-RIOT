@@ -11,7 +11,7 @@ function actor(){
   findFingers(a);a.src=clone(lib.scene);a.mix=new T.AnimationMixer(a.src);a.act={};a.sb={};
   for(const c of lib.animations){const x=a.mix.clipAction(c);x.play();x.setEffectiveWeight(c.name=='Idle_Loop'?1:0);a.act[c.name]=x}
   a.src.traverse(o=>a.sb[o.name]=o);
-  a.gun=gunModel.clone();a.kick=a.kv=a.run=a.lift=0;a.rel=-1;a.sh=new T.Group();a.sh.visible=false;S.add(a.sh);
+  a.gun=gunModel.clone();a.kick=a.kv=a.run=a.lift=0;a.rel=-1;a.mag=WEAPON.shells;a.sh=new T.Group();a.sh.visible=false;S.add(a.sh);
   for(const x of[-.022,.022]){const c=shellMesh(.085);c.position.x=x;a.sh.add(c)}S.add(a.gun);
   a.wep='bow';a.ft=-1;a.guns={bow:a.gun,flare:flareModel.clone()};a.wreck=wreckModel.clone();a.big=shellMesh(.17);a.guns.slug=slugModel.clone();a.slug=1;a.team=1;
   a.guns.twin=twinModel.clone();a.off=twinModel.clone();for(const o of[a.guns.twin,a.off]){o.visible=false;S.add(o)}
@@ -161,4 +161,4 @@ function reload(){
   if(me?.has&&me.wep=='twin')return twinReload();
   if(!me||!me.has||me.ammo<1)return;const id=me.gid;
   if(me?.wep=='slug'){if(busy>0||me.slug||me.dead)return;busy=2;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;me.slug=1;play('pump');hud()},1700);return}
-  if(me?.wep=='flare'||busy>0||ammo>=Math.min(WEAPON.shells,me.ammo)||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;ammo=Math.min(WEAPON.shells,me.ammo);play('pump');hud()},1100)}
+  if(me?.wep=='flare'||busy>0||me.mag>=Math.min(WEAPON.shells,me.ammo)||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;me.mag=Math.min(WEAPON.shells,me.ammo);play('pump');hud()},1100)}

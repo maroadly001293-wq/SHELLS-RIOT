@@ -18,7 +18,9 @@ const play=n=>voice(sfx[n],cfg.vol);
 // per-weapon stats
 const WEAPON={name:'bow',pellets:10,shells:2,spreadNear:.08,spreadFar:.18,push:4,reload:1.4};
 const HEAD_UP=.14,HEAD_R=.23,everyone=[],puffs=[],actors=[];
-let oct,lib,yaw=0,pitch=0,fps=true,ammo=WEAPON.shells,busy=0,kick=0,me,box,eyeH=1.4,template,gunModel,score=0;
+let AC=null;
+function getAC(){if(!AC)AC=new AudioContext();if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+let oct,lib,yaw=0,pitch=0,fps=true,busy=0,kick=0,me,box,eyeH=1.4,template,gunModel,score=0;
 const spawn=V();
 const GRIP=V(0,-.07,.17),FORE=V(0,-.06,-.04);
 function fixGun(m){ // auto-orient the gun: muzzle forward
@@ -35,7 +37,7 @@ function fixGun(m){ // auto-orient the gun: muzzle forward
   const g=new T.Group();g.add(inner);inner.scale.setScalar(.85/s[a]);inner.position.set(0,0,0);return g;
 }
 
-const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${!me.has?'EMPTY HANDS: grab a weapon!':NAMES[me.wep]+' '+(me.wep=='twin'?twinHud():me.wep=='slug'?(me.slug&&me.ammo?'●':'○'):me.wep=='bow'||me.wep=='chess'?'●'.repeat(ammo)+'○'.repeat(WEAPON.shells-ammo):'●')}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
+const hud=()=>$('hud').textContent=`❤ ${Math.ceil(me.hp)}   ${!me.has?'EMPTY HANDS: grab a weapon!':NAMES[me.wep]+' '+(me.wep=='twin'?twinHud():me.wep=='slug'?(me.slug&&me.ammo?'●':'○'):me.wep=='bow'||me.wep=='chess'?'●'.repeat(Math.max(0,me.mag))+'○'.repeat(Math.max(0,WEAPON.shells-me.mag)):'●')}   💥 ${score}`+(team?`   BLUE ${SCORE[0]} : ${SCORE[1]} RED  ${wins}`:'');
 const MATS={},mat=c=>MATS[c]??=new T.MeshBasicMaterial({color:c});
 const PUFF=new T.SphereGeometry(.07,6,4);
 function puff(p,color,n){for(let i=0;i<n;i++){const m=new T.Mesh(PUFF,mat(color));m.position.copy(p);m.v=V(rnd(7),rnd(7),rnd(7));m.t=.4;S.add(m);puffs.push(m)}}

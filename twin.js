@@ -18,7 +18,7 @@ function volley(shells,wide){
   for(let i=0;i<20*shells;i++){
     const ray=new T.Ray(from,dir.clone().add(V(rnd(s*2*.6),rnd(s*2*.6),rnd(s*2*.6))).normalize()),wall=oct.rayIntersect(ray);
     let far=wall?wall.distance:60,got=null,point=V(),head=false;
-    for(const a of actors){if(a.team==0||a.dead)continue;
+    for(const a of actors){if(a.team==me.team||a.dead)continue;
       const q=V(),hb_=hitbox(a),c=hb_.head,onHead=!!c&&c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
       if(onHead)ray.closestPointToPoint(c,q);
       if((onHead||ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;point=q;head=onHead}}

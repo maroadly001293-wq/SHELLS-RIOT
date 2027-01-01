@@ -15,7 +15,7 @@ hb.onpointerdown=e=>{e.stopPropagation();swing(me)};
 addEventListener('keydown',e=>{if(e.code=='KeyF'&&!menu)swing(me)});
 addEventListener('pointerdown',e=>{if(me&&locked(me)&&e.target.closest?.('#sw'))e.stopPropagation()},true);
 
-new GLTFLoader().loadAsync(URLS['toy_hammer.glb']).then(({scene})=>{
+const hammerReady=new GLTFLoader().loadAsync(URLS['toy_hammer.glb']).then(({scene})=>{
   scene.updateMatrixWorld(true);const pts=[];
   scene.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)pts.push(V().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))}});
   const b=new T.Box3().setFromPoints(pts),s=b.getSize(V()),c=b.getCenter(V()),k=['x','y','z'].sort((i,j)=>s[j]-s[i])[0];

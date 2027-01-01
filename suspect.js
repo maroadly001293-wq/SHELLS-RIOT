@@ -64,8 +64,8 @@ function foamStep(dt){
 }
 // "ffffffff": filtered white noise, no sound file needed
 addEventListener('pointerdown',()=>{
-  if(hiss)return hiss.ctx.resume();
-  const ctx=new AudioContext(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  if(hiss)return getAC().resume().catch(()=>{});
+  const ctx=getAC(),buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),gain=ctx.createGain();src.buffer=buf;src.loop=true;f.type='highpass';f.frequency.value=2500;gain.gain.value=0;
   src.connect(f).connect(gain).connect(ctx.destination);src.start();hiss={ctx,gain};
 },true);

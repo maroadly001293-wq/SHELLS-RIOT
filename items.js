@@ -5,7 +5,7 @@ const FISTS={gun:[.17,-.27,-.4],size:1,r:{p:[.03,0,.06],rot:[0,0,0],curl:1.5,tri
 function give(a,w,n){
   a.gun.visible=a.wreck.visible=a.sh.visible=a.big.visible=false;a.gid=(a.gid||0)+1;
   a.wep=w;a.gun=a.guns[w];a.gun.visible=a.has=true;a.ammo=n;a.ft=a.rel=-1;a.draw=0;
-  if(a!=me)return;loads=[2,2];side=0;rl=null;ammo=Math.min(WEAPON.shells,n);a.slug=1;busy=.45;crosshair(w);hud();
+  if(a!=me)return;loads=[2,2];side=0;rl=null;a.mag=Math.min(WEAPON.shells,n);a.slug=1;busy=.45;crosshair(w);hud();
 }
 function lose(a){
   a.gun.visible=a.wreck.visible=a.sh.visible=a.big.visible=false;a.gid++;

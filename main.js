@@ -35,6 +35,7 @@ try{
     if(box_.textContent!='ERROR: '+e.message){box_.textContent='ERROR: '+e.message;console.error(e)}};
   let last=performance.now();
   R.setAnimationLoop(now=>{const dt=Math.max(0,Math.min(.033,(now-last)/1000));last=now;try{step(dt,now/1000)}catch(e){showError(e)}R.render(S,C)});
+  await hammerReady;
   skin(cfg.skin);openMenu();warmUp();ready();
 }catch(e){fail(e);$('hud').textContent='Error: '+e.message;console.error(e)}
 })();

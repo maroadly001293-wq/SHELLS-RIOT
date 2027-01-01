@@ -1,14 +1,14 @@
 'use strict';
 // shooting feel, kill feed, inspect, training range, FPS
-let TRAIN=false,SHAKE=0,AC;
+let TRAIN=false,SHAKE=0;
 const NICK=['You','Bean','Waffle','Biscuit','Noodle','Pickle','Muffin','Tofu'];
 const div=css=>{const d=document.createElement('div');d.style.cssText=css+';position:fixed;pointer-events:none;z-index:3';document.body.append(d);return d};
 const mark=div('left:50%;top:50%;transform:translate(-50%,-50%);font-size:44px;opacity:0');mark.textContent='✕';
 const feed=div('left:14px;top:40px;font-size:16px;white-space:nowrap');
 const meter=div('right:8px;bottom:4px;font-size:12px');
 const flash=new T.PointLight(0xffb340,0,9);S.add(flash);
-function beep(freq,len){AC??=new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type='square';o.frequency.value=freq;
-  g.gain.setValueAtTime(.08*cfg.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len)}
+function beep(freq,len){const ac=getAC(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='square';o.frequency.value=freq;
+  g.gain.setValueAtTime(.08*cfg.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len)}
 function hitMark(kill){mark.style.color=kill?'#ff1717':'#fff';mark.style.opacity=1;clearTimeout(mark.t);mark.t=setTimeout(()=>mark.style.opacity=0,kill?350:130);beep(kill?520:1300,kill?.18:.05)}
 function killFeed(v,by,how){
   const who=a=>NICK[everyone.indexOf(a)];
@@ -34,7 +34,7 @@ function feel(dt){
   frames++;const now=performance.now();
   if(now-since>2000){const fps=Math.round(frames*1000/(now-since));frames=0;since=now;meter.textContent=fps+' FPS';
     // drop resolution when the device struggles
-    if(fps<40&&ratio>.75&&!document.hidden){ratio=Math.max(.75,ratio-.1);R.setPixelRatio(ratio);size()}}
+    if(fps<40&&ratio>.75&&!document.hidden){ratio=Math.max(.75,ratio-.1);if(!vhsOn){R.setPixelRatio(ratio);size()}}}
 }
 function training(){
   TRAIN=true;setMap(false);closeMenu();
