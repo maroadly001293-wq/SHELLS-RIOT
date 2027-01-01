@@ -29,7 +29,7 @@ function step(dt,t){
   if(me&&!menu)for(const a of actors)a.safe-=dt;
   const ix=menu?0:move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=menu?0:move.y+(keys.KeyS||0)-(keys.KeyW||0);
   for(const a of actors){
-    if(a.dead){a.dead+=dt;ragdoll(a,Math.min(dt,.02));if(a!=me&&a.dead>(TRAIN?2:5))place(a,true);continue}
+    if(a.dead){a.dead+=dt;ragdoll(a,Math.min(dt,.02));if(a!=me&&a.dead>(TRAIN&&!a.kn?2:5))place(a,true);continue}
     if(a.stun>0){stunned(a,dt);continue}
     if(a==me&&!menu){a.yaw=yaw;a.pitch=pitch;const w=V(ix,0,iz).clampLength(0,1).multiplyScalar(6).applyAxisAngle(UP,yaw),k=Math.min(1,dt*(a.ground?9:1.5));a.v.x+=(w.x-a.v.x)*k;a.v.z+=(w.z-a.v.z)*k}
     else if(a!=me&&!menu)ai(a,dt);
@@ -40,6 +40,7 @@ function step(dt,t){
   effects(dt);stepItems(dt);flyDebris(dt);foamStep(dt);
   const aimQ=Q().setFromEuler(new T.Euler(pitch+kick*.05,yaw,0,'YXZ'));C.quaternion.copy(aimQ);
   if(menu)menuCam(t);
+  else if(me.dead&&me.kn&&me.fall)fallCam(me);
   else if(me.dead){const c=me.rag.p.pelvis;C.position.copy(c).add(V(Math.sin(me.dead*.4)*3,1.8,Math.cos(me.dead*.4)*3));C.lookAt(c)}
   else{
     C.position.copy(me.p).add(V(0,eyeH,0));

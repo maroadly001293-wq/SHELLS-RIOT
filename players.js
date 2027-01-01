@@ -110,6 +110,7 @@ function die(a,push){
   chessDied(a);hammerEnd(a);
   drop(a,V(rnd(3),3,rnd(3)));
   a.dead=.001;a.hp=0;limp(a,push);
+  if(a.kn)startFall(a);
   if(a==me&&a.kn)youDied();
 }
 // go floppy (death, or a hammer hit)
