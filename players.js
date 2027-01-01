@@ -4,7 +4,7 @@ function actor(){
   const a={root:new T.Group(),bones:{},p:V(),v:V(),yaw:0,pitch:0,walk:0,hp:100,ground:false,dead:0,rag:null};
   a.body=clone(template);a.root.add(a.body);S.add(a.root);
   a.body.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;if(o.isBone){const n=o.name.match(/^(pelvis|spine_03|head|(upperarm|lowerarm|hand|thigh|calf|foot)_[lr])_/);if(n){a.bones[n[1]]=o;o.userData.rest=o.quaternion.clone()}}});
-  a.wind={value:V()};a.tail={value:V()};a.wv=V();a.tv=V();a.tt=1;a.side=0;
+  a.wind={value:V()};a.tail={value:V()};a.wv=V();a.tv=V();a.tt=1;a.flick=0;a.side=1;
   a.body.traverse(o=>{if(o.isMesh&&o.material.name=='Material.001'){o.material=o.material.clone();
     o.material.onBeforeCompile=sh=>{sh.uniforms.wind=a.wind;sh.uniforms.tail=a.tail;
       sh.vertexShader='uniform vec3 wind,tail;attribute vec2 aFlex;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=wind*max(aFlex.x*aFlex.x,aFlex.y*aFlex.y)+tail*aFlex.x*aFlex.x;')}}});
@@ -48,8 +48,8 @@ function pose(a,dt){
   const step_=Math.min(dt,.033),spring=(cur,vel,goal,k,damp)=>{vel.addScaledVector(goal.sub(cur),k*step_).multiplyScalar(Math.exp(-damp*step_));cur.addScaledVector(vel,step_)};
   spring(a.wind.value,a.wv,V(lv.x*2,-a.v.y*1.5,lv.z*2).clampLength(0,16),90,9);
 
-  a.tt-=dt;if(a.tt<0){a.side=a.side?0:(Math.random()<.5?-1:1)*(14+Math.random()*14);a.tt=a.side?.8+Math.random()*2:1.5+Math.random()*4}
-  spring(a.tail.value,a.tv,V(a.side*(.6+.4*Math.sin(a.tt*4)),Math.abs(a.side)*.15,0),14,3.5);
+  a.tt-=dt;if(a.tt<0){a.flick=a.flick?0:(Math.random()<.5?-1:1)*(14+Math.random()*14);a.tt=a.flick?.8+Math.random()*2:1.5+Math.random()*4}
+  spring(a.tail.value,a.tv,V(a.flick*(.6+.4*Math.sin(a.tt*4)),Math.abs(a.flick)*.15,0),14,3.5);
 
   const h=Math.min(dt,.033),cl=T.MathUtils.clamp,sm=T.MathUtils.smoothstep,now=performance.now()/1000;
   a.kv+=(-a.kick*180-a.kv*14)*h;a.kick+=a.kv*h;const kk=a.kick;
@@ -130,7 +130,7 @@ function ragdoll(a,dt){
   for(const s of'lr')for(const [n,c] of[['upperarm','lowerarm'],['lowerarm','hand'],['thigh','calf'],['calf','foot']])aimW(a,n+'_'+s,c+'_'+s,p[c+'_'+s].clone().sub(p[n+'_'+s]));
 }
 function hurt(a,d,push=V(0,2,0),by,how){
-  if(a.dead||wins||(TRAIN&&a==me))return;a.hp-=d;if(by)a.by=by,a.how=how;if(by==me&&a!=me)hitMark(a.hp<=0);a.v.add(push);
+  if(a.dead||wins||((TRAIN||menu)&&a==me))return;a.hp-=d;if(by)a.by=by,a.how=how;if(by==me&&a!=me)hitMark(a.hp<=0);a.v.add(push);
   if(a.sus&&!a.sus.king){foamBurst(a.p.clone().add(V(0,.9,0)),Math.min(24,4+d/4|0))}
   if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a,a.by);killFeed(a,a.by,a.how)}hud();
 }
@@ -147,7 +147,9 @@ function move3(a,dt){
     if(h){if(h.normal.y>.5)a.ground=true;const into=a.v.dot(h.normal);if(into<0)a.v.addScaledVector(h.normal,-into);cap.translate(h.normal.multiplyScalar(h.depth))}
   }
   a.p.set(cap.start.x,cap.start.y-.3,cap.start.z);
-  if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z)hurt(a,999,V());
+  if(a.p.y<box.min.y-3||a.p.x<box.min.x||a.p.x>box.max.x||a.p.z<box.min.z||a.p.z>box.max.z){
+    if(a==me&&(TRAIN||wins||menu))respawn();else if(wins)place(a,true);else hurt(a,999,V()); // nobody falls forever while damage is off
+  }
 }
 function reload(){
   if(me)me.insp=0;

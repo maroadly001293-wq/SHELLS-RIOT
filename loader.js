@@ -39,7 +39,7 @@ export async function loadAssets(){
   let saved={};try{saved=await (await cache.match(key('manifest'))).json()}catch{}
   progress(0,'Checking for updates…');
   let list=await remoteList();const online=!!list;
-  if(!list){const names=Object.keys(saved);list=(names.length?names:FALLBACK).map(p=>({path:p,sha:saved[p]?.sha,size:saved[p]?.size||500000}))}
+  if(!list){const names=[...new Set([...FALLBACK,...Object.keys(saved)])];list=names.map(p=>({path:p,sha:saved[p]?.sha,size:saved[p]?.size||500000}))}
   const blobs={},need=[];
   for(const f of list){
     const hit=cache&&await cache.match(key(f.path)),old=saved[f.path];
