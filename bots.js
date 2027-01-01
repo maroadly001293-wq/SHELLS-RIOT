@@ -36,6 +36,7 @@ function step(dt,t){
     else{a.v.x*=1-dt*4;a.v.z*=1-dt*4}
     move3(a,dt);if(!a.dead){pose(a,dt);walkPaint(a)}a.tag.position.copy(a.p).y+=2.15;
   }
+  for(const a of actors)if(a.kn)syncKnight(a);
   effects(dt);stepItems(dt);flyDebris(dt);foamStep(dt);
   const aimQ=Q().setFromEuler(new T.Euler(pitch+kick*.05,yaw,0,'YXZ'));C.quaternion.copy(aimQ);
   if(menu)menuCam(t);

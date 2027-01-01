@@ -30,15 +30,15 @@ function fireSlug(){
   me.v.addScaledVector(dir,-12);puff(me.gun.localToWorld(GRIP.clone().add(V(0,.06,-.84))),0xffd23a,14);
   let far=wall?wall.distance:80,got=null,head=false,point;
   for(const a of actors){if(a.team==0||a.dead)continue;
-    const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),h=c.distanceTo(from)<=25&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
+    const q=V(),hb_=hitbox(a),c=hb_.head,h=!!c&&c.distanceTo(from)<=25&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
     if(h)ray.closestPointToPoint(c,q);
-    if((h||ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;head=h;point=q}}
+    if((h||ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;head=h;point=q}}
   if(got){const d=head?999:Math.round(slugDamage(far));popup(point,head?'999!!! HEAD SHOT':String(d),head?'#ff1717':'#ff8c00',.55);got.sus||juice(point,dir,head?50:30);hurt(got,d,dir.clone().multiplyScalar(9).add(V(0,3,0)),me,'slug')}
   else if(wall)puff(wall.position,0xc98a3c,8);
   hud();me.wantReload=true;
 }
 // ---- maps and 4v4 team mode ----
-function hide(a){for(const o of[a.root,a.gun,a.sh,a.big,a.wreck,a.tag,...(a.sus?[a.sus.root,...a.sus.hands]:[])])o.visible=false}
+function hide(a){for(const o of[a.root,a.gun,a.sh,a.big,a.wreck,a.tag,...(a.kn?[a.kn.root]:[]),...(a.sus?[a.sus.root,...a.sus.hands]:[])])o.visible=false}
 function ground(x,z){for(let i=0;i<24;i++){const px=x-Math.sign(x)*i*.7,h=oct.rayIntersect(new T.Ray(V(px,50,z),V(0,-1,0)));if(h&&h.position.y<box.min.y+.8)return h.position.clone().add(V(0,.1,0))}return spawn.clone()}
 function buildMap(mesh,len){
   let b=new T.Box3().setFromObject(mesh);const s=b.getSize(V());mesh.scale.multiplyScalar(len/Math.max(s.x,s.z));

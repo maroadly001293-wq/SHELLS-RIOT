@@ -13,9 +13,9 @@ function aim(){
   const wall=oct.rayIntersect(ray),q=V();
   let d=wall?wall.distance:60;
   for(const a of actors){if(a.team==0||a.dead)continue;
-    const c=at(a,'head').add(V(0,HEAD_UP,0));
-    if(ray.distanceSqToPoint(c)<HEAD_R*HEAD_R){ray.closestPointToPoint(c,q);d=Math.min(d,q.distanceTo(ray.origin))}
-    if(ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)d=Math.min(d,q.distanceTo(ray.origin))}
+    const hb_=hitbox(a),c=hb_.head;
+    if(c&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R){ray.closestPointToPoint(c,q);d=Math.min(d,q.distanceTo(ray.origin))}
+    if(ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)d=Math.min(d,q.distanceTo(ray.origin))}
   const to=ray.at(d,V()).sub(from),dist=to.length();
   return{from,dist,dir:dist>.3?to.divideScalar(dist):look};
 }
@@ -89,9 +89,9 @@ function fire(){
     const s=spread,ray=new T.Ray(from,dir.clone().add(V(rnd(s),rnd(s),rnd(s))).normalize()),wall=oct.rayIntersect(ray);
     let far=wall?wall.distance:60,got=null,point=V(),head=false;
     for(const a of actors){if(a.team==0||a.dead)continue;
-      const q=V(),c=at(a,'head').add(V(0,HEAD_UP,0)),onHead=c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
+      const q=V(),hb_=hitbox(a),c=hb_.head,onHead=!!c&&c.distanceTo(from)<=HEAD_RANGE&&ray.distanceSqToPoint(c)<HEAD_R*HEAD_R;
       if(onHead)ray.closestPointToPoint(c,q);
-      if((onHead||ray.distanceSqToSegment(a.p.clone().add(V(0,.3,0)),a.p.clone().add(V(0,eyeH-.3,0)),q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;point=q;head=onHead}}
+      if((onHead||ray.distanceSqToSegment(hb_.lo,hb_.hi,q)<.1)&&q.distanceTo(from)<far){far=q.distanceTo(from);got=a;point=q;head=onHead}}
     if(got){const h=hits.get(got)||{n:0,dist:far,push:V(),point,head:false};
       h.n++;h.dist=Math.min(h.dist,far);h.push.addScaledVector(ray.direction,damage(far)/100).y+=.25*damage(far)/100;if(head){h.head=true;h.point=point}hits.set(got,h)}
     else if(wall)puff(wall.position,0xeeeeee,1);

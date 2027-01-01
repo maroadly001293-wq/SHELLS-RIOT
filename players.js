@@ -110,6 +110,7 @@ function die(a,push){
   chessDied(a);hammerEnd(a);
   drop(a,V(rnd(3),3,rnd(3)));
   a.dead=.001;a.hp=0;limp(a,push);
+  if(a==me&&a.kn)youDied();
 }
 // go floppy (death, or a hammer hit)
 function limp(a,push){
@@ -135,6 +136,7 @@ function hurt(a,d,push=V(0,2,0),by,how){
   if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a,a.by);killFeed(a,a.by,a.how)}hud();
 }
 function place(a,away){
+  if(a==me)aliveAgain();
   hammerPlaced(a);
   a.p.copy(TRAIN&&a!=me&&a.post||a.home||spawn);a.by=a.how=null;a.insp=0;a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':pick(['bow','flare','slug']));a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
   chessPlaced(a);
