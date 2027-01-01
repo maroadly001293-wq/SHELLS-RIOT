@@ -47,14 +47,15 @@ function step(dt,t){
     if(fps){C.position.add(V(0,.04,-.04).applyQuaternion(me.root.quaternion));me.bones.head.scale.setScalar(.001)}
     else{const off=V(.7,.3,2.6).applyQuaternion(aimQ),len=off.length(),h=oct.rayIntersect(new T.Ray(C.position.clone(),off.clone().normalize()));C.position.addScaledVector(off.normalize(),h&&h.distance<len?Math.max(.2,h.distance-.2):len)}
   }
-  feel(dt);
+  feel(dt);twinStep(dt);
   kick=Math.max(0,me.kick);busy-=dt;if(me.wantReload&&busy<=0){me.wantReload=false;reload()}if(!menu&&!me.dead)spread+=(aimSpread()-spread)*Math.min(1,dt*10);
   // ring radius on screen = pellet spread (36 of the 100 viewBox units)
   let ring=spread/2/Math.tan(T.MathUtils.degToRad(C.fov/2))*innerHeight/2,px=ring*100/36+kick*40;
   const flare=me.wep=='flare';if(flare)px=54+kick*40;if(me.wep=='slug')px=72+kick*40;
   // flare-gun: crosshair fades when the target is out of blast range
   $('x').style.opacity=flare&&spread>WEAPON.spreadNear+.015?.4:1;
-  $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
+  const two=me.has&&me.wep=='twin';if(two)px=56+kick*40;
+  $('x').setAttribute('width',two?px*2:px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
   for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
   hammerStep(dt,t);chessStep(dt);
 }

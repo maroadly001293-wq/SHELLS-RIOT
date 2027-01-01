@@ -42,6 +42,8 @@ function makeFlare(scene){
 const shellMesh=len=>fit(shellModel.clone(true),V(),len/1.25,Q().setFromUnitVectors(V(.76,0,-.65).normalize(),V(0,0,-1)));
 const equip=(a,w)=>give(a,w,AMMO[w]);
 function crosshair(w){
+  $('x').setAttribute('viewBox',w=='twin'?'0 0 200 100':'0 0 100 100');
+  if(w=='twin'){$('x').innerHTML=TWIN_X;return}
   $('x').innerHTML=w=='flare'?'<circle cx="50" cy="50" r="34" stroke="#141414" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#e0141c"/><path d="M50 4V30M50 70V96M4 50H30M70 50H96" stroke="#e0141c" stroke-width="7"/>':w=='slug'?'<circle cx="50" cy="50" r="38" stroke="#141414" stroke-width="3"/><path d="M50 2V98M2 50H98M44 26H56M46 34H54M44 66H56M46 74H54M26 44V56M34 46V54M66 46V54M74 44V56" stroke="#e0141c" stroke-width="2"/>':BOW_X;
 }
 function fireFlare(){
@@ -79,7 +81,7 @@ function flyDebris(dt){
   }
 }
 function fire(){
-  if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
+  if(busy>0||!me||me.dead||!me.has)return;if(me.ammo<1)return throwGun();if(me.wep=='twin')return fireTwin();if(me.wep=='flare')return fireFlare();if(me.wep=='slug')return fireSlug();if(!ammo)return reload();
   ammo--;me.ammo--;busy=.35;me.kv+=16;play('shot');bang('bow');
   const {from,dir}=aim();me.v.addScaledVector(dir,-WEAPON.push);
   puff(me.gun.localToWorld(V(0,0,-.55)),0xffd23a,6);

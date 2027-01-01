@@ -1,11 +1,11 @@
 'use strict';
 // one weapon per life: unlimited ammo, throw it, loot the fallen
-const AMMO={bow:Infinity,flare:Infinity,slug:Infinity},NAMES={bow:'bow',flare:'flare-gun',slug:'Peanut Slugger'},items=[];
+const AMMO={bow:Infinity,flare:Infinity,slug:Infinity,twin:Infinity},NAMES={twin:'Twin Trouble',bow:'bow',flare:'flare-gun',slug:'Peanut Slugger'},items=[];
 const FISTS={gun:[.17,-.27,-.4],size:1,r:{p:[.03,0,.06],rot:[0,0,0],curl:1.5,trig:1.5},l:{p:[-.34,0,.06],rot:[0,0,0],curl:1.5}};
 function give(a,w,n){
   a.gun.visible=a.wreck.visible=a.sh.visible=a.big.visible=false;a.gid=(a.gid||0)+1;
   a.wep=w;a.gun=a.guns[w];a.gun.visible=a.has=true;a.ammo=n;a.ft=a.rel=-1;a.draw=0;
-  if(a!=me)return;ammo=Math.min(WEAPON.shells,n);a.slug=1;busy=.45;crosshair(w);hud();
+  if(a!=me)return;loads=[2,2];side=0;rl=null;ammo=Math.min(WEAPON.shells,n);a.slug=1;busy=.45;crosshair(w);hud();
 }
 function lose(a){
   a.gun.visible=a.wreck.visible=a.sh.visible=a.big.visible=false;a.gid++;
@@ -13,7 +13,7 @@ function lose(a){
 }
 function drop(a,v){
   if(!a.has)return;
-  if(a.ammo>0){const g=a.gun.clone();g.visible=true;g.position.copy(a.p).y+=1.1;
+  if(a.ammo>0){const g=a.gun.clone();g.visible=true;if(a.wep=='twin'){const o=twinModel.clone();o.position.x=.25;g.add(o)}g.position.copy(a.p).y+=1.1;
     g.position.add(V(0,0,-.5).applyAxisAngle(UP,a.yaw));S.add(g);items.push({g,v,w:a.wep,n:a.ammo,t:0,by:a,hit:false})}
   lose(a);
 }

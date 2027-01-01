@@ -17,6 +17,7 @@
 - Toy Hammer — DrKryzel
 - Chess Board — Anthony Yanez
 - Chess King — Amresh08_x_y_z
+- Ps1 Shotgun by LL (https://sketchfab.com/borymaster3) — CC BY 4.0
 - Knight rig and animation: Marrow by bxzex (marrowrig.com)
 
 Made by Pablo with love MP001293 ✌

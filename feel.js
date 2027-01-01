@@ -12,7 +12,7 @@ function beep(freq,len){AC??=new AudioContext();const o=AC.createOscillator(),g=
 function hitMark(kill){mark.style.color=kill?'#ff1717':'#fff';mark.style.opacity=1;clearTimeout(mark.t);mark.t=setTimeout(()=>mark.style.opacity=0,kill?350:130);beep(kill?520:1300,kill?.18:.05)}
 function killFeed(v,by,how){
   const who=a=>NICK[everyone.indexOf(a)];
-  const verb={bow:'got BOW-ked by',slug:'got peanut-buttered by',flare:'got flame-grilled by',bonk:'got BONKED by',chess:'got check-mated by',rook:'got ROOOOOKED by'};
+  const verb={bow:'got BOW-ked by',slug:'got peanut-buttered by',flare:'got flame-grilled by',bonk:'got BONKED by',chess:'got check-mated by',twin:'got double-troubled by',rook:'got ROOOOOKED by'};
   const line=document.createElement('div');
   line.textContent=by&&by!=v?`${who(v)} ${verb[how||by.wep]} ${who(by)}`:`${who(v)} forgot how floors work`;
   feed.append(line);while(feed.children.length>4)feed.firstChild.remove();setTimeout(()=>line.remove(),3500);

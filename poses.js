@@ -24,7 +24,7 @@ function findFingers(a){
   a.fingers=FING.map(f=>{const o=a.body.getObjectByName(f.name);return{...f,o,rest:o.quaternion.clone()}});
 }
 function setHand(a,d,gunQ,pose){
-  const b=a.bones['hand_'+d],[f,s]=HOLD[d],m=basis(V(...f),V(...s)).multiply(HAND[d]);
+  const b=a.bones['hand_'+d],[f,s]=pose.hold||HOLD[d],m=basis(V(...f),V(...s)).multiply(HAND[d]);
   const q=gunQ.clone().multiply(Q().setFromEuler(new T.Euler(...pose.rot))).multiply(Q().setFromRotationMatrix(m));
   b.parent.updateWorldMatrix(true,false);b.quaternion.copy(b.parent.getWorldQuaternion(Q()).invert().multiply(q));
   for(const x of a.fingers)if(x.d==d){const c=x.index&&d=='r'?pose.trig:pose.curl;x.o.quaternion.copy(x.rest).multiply(Q().setFromAxisAngle(x.axis,x.sg*(c-.75)))}

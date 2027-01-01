@@ -14,6 +14,7 @@ function actor(){
   a.gun=gunModel.clone();a.kick=a.kv=a.run=a.lift=0;a.rel=-1;a.sh=new T.Group();a.sh.visible=false;S.add(a.sh);
   for(const x of[-.022,.022]){const c=shellMesh(.085);c.position.x=x;a.sh.add(c)}S.add(a.gun);
   a.wep='bow';a.ft=-1;a.guns={bow:a.gun,flare:flareModel.clone()};a.wreck=wreckModel.clone();a.big=shellMesh(.17);a.guns.slug=slugModel.clone();a.slug=1;a.team=1;
+  a.guns.twin=twinModel.clone();a.off=twinModel.clone();for(const o of[a.guns.twin,a.off]){o.visible=false;S.add(o)}
   a.tag=new T.Mesh(new T.ConeGeometry(.12,.22,4),new T.MeshBasicMaterial());a.tag.rotation.x=Math.PI;a.tag.visible=false;S.add(a.tag);
   for(const o of[a.guns.flare,a.guns.slug,a.wreck,a.big]){o.visible=false;S.add(o)}actors.push(a);chessActor(a);return a;
 }
@@ -65,7 +66,7 @@ function pose(a,dt){
   if(a.insp>0){a.insp+=dt/2.5;if(a.insp>=1||a.rel>=0||!a.has)a.insp=0}
   const A=a.insp>0?keyframe('look',a.insp):keyframe(a.wep=='slug'?'slug':'bow',u);
   const gq=aimQ.clone().multiply(Q().setFromEuler(new T.Euler(kk*.7-rn*.3+A[4]-pull*1.6,rn*.75+bx*3+A[5],A[6]-kk*.18+pull*1.2,'YXZ')));
-  const P=a.has?POSES[a.wep]:FISTS,G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
+  const P=a.has?(a.wep=='twin'?TWIN:POSES[a.wep]):FISTS,G=GRIP.clone().multiplyScalar(P.size);a.gun.scale.setScalar(P.size);a.wreck.scale.setScalar(P.size);
   const front=a.sus?.king&&!(a==me&&fps&&!menu); // the King's gun floats right in front of him
   const grip=view((front?0:P.gun[0])-rn*.05+bx+A[1],P.gun[1]-rn*.07+by+kk*.05+A[2]-pull*.3,P.gun[2]+rn*.04+kk*.15+A[3]);
   a.gun.quaternion.copy(gq);a.gun.position.copy(grip).sub(G.clone().applyQuaternion(gq));
@@ -93,12 +94,13 @@ function pose(a,dt){
     a.big.visible=f>1.05&&f<1.48;a.big.position.copy(left).add(V(0,.05,0));a.big.quaternion.copy(fq);
     grip.copy(hand);
   }
-  const wr=grip.clone().add(V(...P.r.p).applyQuaternion(a.gun.quaternion));
+  let wr=grip.clone().add(V(...P.r.p).applyQuaternion(a.gun.quaternion)),lq=null;
   if(a.wep!='flare')a.gun.visible=a.has;
   if(!a.has)a.sh.visible=false;
+  if(a.wep=='twin'&&a.has){const t=twinPose(a,aimQ,view,kk,bx);wr=t.r.wrist;left=t.l.wrist;lq=t.l.q}
   reach(a,'r',wr.clone(),rt.clone().add(V(0,-1,0)));
   reach(a,'l',left.clone(),rt.clone().negate().add(V(0,-1,0)));
-  setHand(a,'r',a.gun.quaternion,P.r);setHand(a,'l',a.gun.quaternion,P.l);
+  setHand(a,'r',a.gun.quaternion,P.r);setHand(a,'l',lq||a.gun.quaternion,P.l);
   if(a.sus)poseSus(a,dt,left,wr,gq);
 }
 
@@ -108,14 +110,14 @@ LINKS.push(['upperarm_l','upperarm_r'],['thigh_l','thigh_r'],['head','upperarm_l
 const frame=p=>{const u=p.spine_03.clone().sub(p.pelvis).normalize(),r=p.upperarm_r.clone().sub(p.upperarm_l);r.addScaledVector(u,-r.dot(u)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(r,u,r.clone().cross(u)))};
 function die(a,push){
   chessDied(a);hammerEnd(a);
-  drop(a,V(rnd(3),3,rnd(3)));
+  drop(a,V(rnd(3),3,rnd(3)));a.off.visible=false;
   a.dead=.001;a.hp=0;limp(a,push);
   if(a.kn)startFall(a);
   if(a==me&&a.kn)youDied();
 }
 // go floppy (death, or a hammer hit)
 function limp(a,push){
-  a.sh.visible=false;a.rel=-1;a.kick=a.kv=0;
+  a.sh.visible=a.off.visible=false;a.rel=-1;a.kick=a.kv=0;
   if(a.sus){a.wreck.visible=a.big.visible=a.gun.visible=false;a.rag={p:{pelvis:a.sus.root.position.clone()},v:V(),spin:V(),t:0};return}const p={};for(const n in a.bones)p[n]=at(a,n);
   const old={};for(const n in p)old[n]=p[n].clone().addScaledVector(push,-1/60).add(V(rnd(.04),rnd(.04),rnd(.04)));
   reset(a);a.root.position.set(0,0,0);a.root.quaternion.identity();a.root.updateMatrixWorld(true);
@@ -139,7 +141,7 @@ function hurt(a,d,push=V(0,2,0),by,how){
 function place(a,away){
   if(a==me)aliveAgain();
   hammerPlaced(a);
-  a.p.copy(TRAIN&&a!=me&&a.post||a.home||spawn);a.by=a.how=null;a.insp=0;a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':pick(['bow','flare','slug']));a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
+  a.p.copy(TRAIN&&a!=me&&a.post||a.home||spawn);a.by=a.how=null;a.insp=0;a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':pick(['bow','flare','slug']));if(a==me){loads=[2,2];side=0;rl=null}a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
   chessPlaced(a);
 }
 function respawn(){place(me);if(team)yaw=-Math.PI/2;$('res').style.display='none';hud()}
@@ -156,6 +158,7 @@ function move3(a,dt){
 }
 function reload(){
   if(me)me.insp=0;
+  if(me?.has&&me.wep=='twin')return twinReload();
   if(!me||!me.has||me.ammo<1)return;const id=me.gid;
   if(me?.wep=='slug'){if(busy>0||me.slug||me.dead)return;busy=2;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;me.slug=1;play('pump');hud()},1700);return}
   if(me?.wep=='flare'||busy>0||ammo>=Math.min(WEAPON.shells,me.ammo)||me.dead)return;busy=WEAPON.reload;me.rel=0;me.ejected=0;play('reload');setTimeout(()=>{if(me.gid!=id)return;ammo=Math.min(WEAPON.shells,me.ammo);play('pump');hud()},1100)}
