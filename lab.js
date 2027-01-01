@@ -30,6 +30,4 @@ lab.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
   }else labPart=a;
   drawLab();
 };
-const settings=$('opts').onclick;
-$('opts').onclick=()=>{settings();const b=document.createElement('button');b.textContent='POSE LAB';b.style.cssText='max-width:260px;margin:10px auto;display:block';
-  b.onclick=()=>{$('back').click();if(team)setMap(false);closeMenu();LAB=true;fps=true;lab.style.display='block';drawLab()};$('back').before(b)};
+function openLab(){$('back').click();if(team)setMap(false);closeMenu();LAB=true;fps=true;lab.style.display='block';drawLab()}

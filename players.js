@@ -15,7 +15,7 @@ function actor(){
   for(const x of[-.022,.022]){const c=shellMesh(.085);c.position.x=x;a.sh.add(c)}S.add(a.gun);
   a.wep='bow';a.ft=-1;a.guns={bow:a.gun,flare:flareModel.clone()};a.wreck=wreckModel.clone();a.big=shellMesh(.17);a.guns.slug=slugModel.clone();a.slug=1;a.team=1;
   a.tag=new T.Mesh(new T.ConeGeometry(.12,.22,4),new T.MeshBasicMaterial());a.tag.rotation.x=Math.PI;a.tag.visible=false;S.add(a.tag);
-  for(const o of[a.guns.flare,a.guns.slug,a.wreck,a.big]){o.visible=false;S.add(o)}actors.push(a);return a;
+  for(const o of[a.guns.flare,a.guns.slug,a.wreck,a.big]){o.visible=false;S.add(o)}actors.push(a);chessActor(a);return a;
 }
 const at=(a,n)=>{a.bones[n].updateWorldMatrix(true,false);return a.bones[n].getWorldPosition(V())};
 function aimW(a,n,c,dir){
@@ -107,6 +107,7 @@ for(const s of'lr')LINKS.push(['spine_03','upperarm_'+s],['upperarm_'+s,'lowerar
 LINKS.push(['upperarm_l','upperarm_r'],['thigh_l','thigh_r'],['head','upperarm_l'],['head','upperarm_r']);
 const frame=p=>{const u=p.spine_03.clone().sub(p.pelvis).normalize(),r=p.upperarm_r.clone().sub(p.upperarm_l);r.addScaledVector(u,-r.dot(u)).normalize();return Q().setFromRotationMatrix(new T.Matrix4().makeBasis(r,u,r.clone().cross(u)))};
 function die(a,push){
+  chessDied(a);hammerEnd(a);
   drop(a,V(rnd(3),3,rnd(3)));
   a.dead=.001;a.hp=0;limp(a,push);
 }
@@ -134,7 +135,9 @@ function hurt(a,d,push=V(0,2,0),by,how){
   if(a.hp<=0){die(a,a.v);if(a==me)$('res').style.display='block';frag(a,a.by);killFeed(a,a.by,a.how)}hud();
 }
 function place(a,away){
+  hammerPlaced(a);
   a.p.copy(TRAIN&&a!=me&&a.post||a.home||spawn);a.by=a.how=null;a.insp=0;a.ink=0;a.slug=1;if(away&&!a.home){a.p.x+=rnd(10);a.p.z+=rnd(10);a.p.y+=1}equip(a,a==me?cfg.weapon||'bow':pick(['bow','flare','slug']));a.v.set(0,0,0);a.hp=100;a.safe=3;a.dead=0;a.rag=null;a.yaw=a.home?(a.team?1:-1)*Math.PI/2:rnd(6);
+  chessPlaced(a);
 }
 function respawn(){place(me);if(team)yaw=-Math.PI/2;$('res').style.display='none';hud()}
 function move3(a,dt){

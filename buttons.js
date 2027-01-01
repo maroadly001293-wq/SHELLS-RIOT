@@ -47,5 +47,3 @@ $('ed').onclick=e=>{
 function showJoy(){if(!cfg.layout?.joy){$('joy').style.display='block';put($('joy'),{x:.14,y:.72,s:1})}select(null)}
 addEventListener('resize',()=>{const on=document.body.classList.contains('edit');applyLayout();if(on)showJoy()});
 applyLayout();
-const openSettings=$('opts').onclick;
-$('opts').onclick=()=>{openSettings();const b=document.createElement('button');b.textContent='EDIT BUTTONS';b.style.cssText='max-width:260px;margin:10px auto;display:block';b.onclick=editLayout;$('back').before(b)};

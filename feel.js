@@ -22,6 +22,7 @@ function bang(w){
   SHAKE={bow:.03,flare:.055,slug:.08}[w];me.insp=0;
   flash.position.copy(C.position).add(C.getWorldDirection(V()));flash.intensity=w=='bow'?25:50;
   for(let i=0;i<(w=='bow'?3:7);i++){const p=flash.position.clone().add(V(rnd(.3),rnd(.2)-.15,rnd(.3)));puff(p,0x999999,1);puffs[puffs.length-1].v.set(rnd(.6),.8,rnd(.6))}
+  popRooks();
 }
 function inspect(){if(me&&me.has&&!me.dead&&busy<=0&&me.rel<0&&!(me.insp>0))me.insp=.001}
 let frames=0,since=performance.now(),ratio=R.getPixelRatio();
@@ -41,5 +42,4 @@ function training(){
   actors.forEach((a,i)=>{if(i){a.post=me.p.clone().addScaledVector(f,i*3).addScaledVector(s,(i-2)*1.5).add(V(0,.5,0));a.p.copy(a.post);a.yaw=yaw+Math.PI}});
 }
 const tb=document.createElement('button');tb.id='train';tb.textContent='TRAINING';tb.style.background='#b86b00';tb.onclick=training;$('shop').before(tb);
-for(const id of['play','arena']){const go=$(id).onclick;$(id).onclick=()=>{if(TRAIN){TRAIN=false;setMap(id=='arena')}go()}}
 const ib=document.createElement('button');ib.id='ins';ib.textContent='LOOK';ib.style.cssText='right:232px;bottom:24px';ib.onpointerdown=e=>{e.stopPropagation();inspect()};$('jump').after(ib);

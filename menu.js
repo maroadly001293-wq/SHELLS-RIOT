@@ -50,11 +50,18 @@ function shop(next){
 $('menu').onpointerdown=e=>{if(tab&&e.target==$('menu'))drag=e.clientX};
 addEventListener('pointermove',e=>{if(drag!=null){spin-=(e.clientX-drag)*.01;drag=e.clientX}});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>drag=null);
-$('arena').onclick=()=>{if(!team)setMap(true);closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{})};
-$('play').onclick=()=>{if(team)setMap(false);closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{})};
+function startMatch(arena){
+  if(TRAIN||team!=arena){TRAIN=false;setMap(arena)}
+  closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{});
+}
+$('arena').onclick=()=>startMatch(true);
+$('play').onclick=()=>startMatch(false);
+const full=$('full');full.hidden=!document.documentElement.requestFullscreen;
+full.onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})};
 $('shop').onclick=()=>shop('chars');$('mb').onclick=openMenu;
 $('opts').onclick=()=>{
-  pane(`<h2>Sound</h2><input id="vol" type="range" min="0" max="1" step=".05" value="${cfg.vol}"><h2>Look speed</h2><input id="sens" type="range" min=".4" max="2" step=".1" value="${cfg.sens}"><br><br>`);
+  pane(`<h2>Sound</h2><input id="vol" type="range" min="0" max="1" step=".05" value="${cfg.vol}"><h2>Look speed</h2><input id="sens" type="range" min=".4" max="2" step=".1" value="${cfg.sens}"><br><br><button id="layout" style="max-width:260px;margin:10px auto;display:block">EDIT BUTTONS</button><button id="poselab" style="max-width:260px;margin:10px auto;display:block">POSE LAB</button>`);
+  $('layout').onclick=editLayout;$('poselab').onclick=openLab;
   for(const k of['vol','sens'])$(k).oninput=e=>{cfg[k]=+e.target.value;save()};
 };
 $('quit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();window.close();$('bye').style.display='block'};

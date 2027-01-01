@@ -32,37 +32,29 @@ function makeChess(board,king){
   kingModel=new T.Mesh(k,new T.MeshStandardMaterial({vertexColors:true,roughness:.4,side:T.DoubleSide}));kingModel.scale.setScalar(1.5);
 }
 let gunModelChess;
-const actor0=actor;
-actor=()=>{const a=actor0();a.guns.chess=gunModelChess.clone();a.guns.chess.visible=false;S.add(a.guns.chess);
-  a.ammoFx=new T.Group();for(let i=0;i<7;i++)a.ammoFx.add(piece(AMMOSET[i%AMMOSET.length],.09));a.ammoFx.visible=false;S.add(a.ammoFx);return a};
-
-// The King reuses the "no body" slot of the Suspect
-const setChar0=setChar;
-setChar=(a,on)=>{
-  const king=on=='king'||(a==me&&cfg.char=='king');
-  if(a.sus&&!!a.sus.king!=king)setChar0(a,false);
-  if(!king)return setChar0(a,on);
-  if(!a.sus){const root=new T.Group();root.add(kingModel.clone());S.add(root);
-    a.sus={king:true,root,model:root,hands:[new T.Group(),new T.Group()],head:[],thrust:{scale:V()},trail:V()}}
-  a.body.visible=false;
-};
-const poseSus0=poseSus;
-poseSus=(a,dt,...r)=>{
-  if(!a.sus.king)return poseSus0(a,dt,...r);
+// extra things every player carries for the Chess Gun (called by actor())
+function chessActor(a){
+  a.guns.chess=gunModelChess.clone();a.guns.chess.visible=false;S.add(a.guns.chess);
+  a.ammoFx=new T.Group();for(let i=0;i<7;i++)a.ammoFx.add(piece(AMMOSET[i%AMMOSET.length],.09));a.ammoFx.visible=false;S.add(a.ammoFx);
+}
+// ---- The King (used by setChar, poseSus and flySus) ----
+function makeKing(){
+  const root=new T.Group();root.add(kingModel.clone());S.add(root);
+  return{king:true,root,model:root,hands:[new T.Group(),new T.Group()],head:[],thrust:{scale:V()},trail:V()};
+}
+function poseKing(a){
   const s=a.sus.root,lv=a.v.clone().applyAxisAngle(UP,-a.yaw);
   s.visible=!(a==me&&fps&&!menu);
   s.position.copy(a.p);s.position.y+=.85+Math.sin(performance.now()/300+a.yaw)*.06;
   s.rotation.set(T.MathUtils.clamp(lv.z*.05,-.35,.35),a.yaw,T.MathUtils.clamp(-lv.x*.05,-.35,.35),'YXZ');s.updateMatrixWorld(true);
-};
+}
 // defeated: topples like a captured piece
-const flySus0=flySus;
-flySus=(a,dt)=>{
-  if(!a.sus.king)return flySus0(a,dt);
+function flyKing(a,dt){
   const g=a.rag,p=g.p.pelvis,s=a.sus.root;s.visible=true;
   g.v.y-=18*dt;p.addScaledVector(g.v,dt);g.v.x*=.98;g.v.z*=.98;
   const h=oct.sphereIntersect(new T.Sphere(p,.3));if(h){p.addScaledVector(h.normal,h.depth);g.v.y=Math.max(0,g.v.y)}
   s.position.copy(p);s.rotation.z+=(Math.PI/2-s.rotation.z)*Math.min(1,dt*6);
-};
+}
 
 // handful of pieces flying out of the muzzle (looks only; damage is in fire())
 function spray(a,dir){
@@ -115,17 +107,13 @@ function flyRooks(dt){
     if(shot||r.t>ROOK.life||near<1.1&&foe.p.clone().add(V(0,.8,0)).distanceTo(p)<.85||oct.sphereIntersect(new T.Sphere(p,.25)))boomRook(i);
   }
 }
-// any shot by the player can pop a rook
-const bang0=bang;
-bang=w=>{bang0(w=='chess'?'bow':w);
+// any shot by the player can pop a rook (called by bang())
+function popRooks(){
   const ray=new T.Ray(C.position.clone(),C.getWorldDirection(V())),wall=oct.rayIntersect(ray);
   for(let i=rooks.length;i--;){const p=rooks[i].g.position;
     if(ray.distanceSqToPoint(p)<.3&&(!wall||p.distanceTo(ray.origin)<wall.distance))boomRook(i)}
-};
-const clear0=clearItems;
-clearItems=()=>{clear0();for(const r of rooks)S.remove(r.g);rooks.length=0;for(const a of everyone){a.charge=0;hush(a)}};
-const die1=die;
-die=(a,push)=>{a.charge=0;hush(a);if(a==me){a.rook=0;document.exitPointerLock?.()}die1(a,push)};
+}
+function clearRooks(){for(const r of rooks)S.remove(r.g);rooks.length=0;for(const a of everyone){a.charge=0;hush(a)}}
 
 // FIRE: tap = shoot, long press = rook (only while it is charged)
 let held=null;
@@ -138,9 +126,8 @@ addEventListener('blur',()=>{clearTimeout(held?.t);held=null});
 addEventListener('keydown',e=>{if(e.code=='KeyE'&&!menu)callRook(me)});
 
 let ringWas;
-const step1=step;
-step=(dt,t)=>{
-  step1(dt,t);
+// per frame (called at the end of step())
+function chessStep(dt){
   for(const a of everyone){
     if(!menu&&a.rook>0)a.rook-=dt;
     if(a.charge>0){a.charge-=dt;if(a.dead||a.stun>0||a.wep!='chess'||!a.has){a.charge=0;hush(a)}else if(a.charge<=0){a.charge=0;launchRook(a)}}
@@ -151,17 +138,13 @@ step=(dt,t)=>{
   const state=me.wep+Math.ceil(Math.max(0,me.rook||0)*5);if(state==ringWas)return;ringWas=state;
   document.querySelectorAll('.ctl[data-k="fire"] i').forEach(i=>{i.style.display=me.wep=='chess'?'':'none';
     i.style.boxShadow=me.rook>0?'none':'0 0 14px 6px #ffd23a';i.style.background=me.rook>0?`conic-gradient(transparent ${100-me.rook/ROOK.cd*100}%,#0008 0)`:''});
-};
-// bots
-const ai1=ai;
-ai=(a,dt)=>{
-  ai1(a,dt);
+}
+// bots: shout when somebody is in a clear line
+function botRook(a){
   if(TRAIN||LAB||!rookReady(a))return;
   for(const o of actors){if(o.team==a.team||o.dead||o.safe>0)continue;const to=o.p.clone().sub(a.p),d=to.length();
     if(d<4||d>18||oct.rayIntersect(new T.Ray(a.p.clone().add(V(0,eyeH,0)),to.normalize()))?.distance<d)continue;
     a.yaw=Math.atan2(-to.x,-to.z);callRook(a);break}
-};
-const place1=place;
-place=(a,away)=>{place1(a,away);a.charge=0;
-  if(a!=me&&a.sus?.king)equip(a,'chess');
-  if(a!=me)a.rook=6+Math.random()*8};
+}
+function chessPlaced(a){a.charge=0;if(a!=me&&a.sus?.king)equip(a,'chess');if(a!=me)a.rook=6+Math.random()*8}
+function chessDied(a){a.charge=0;hush(a);if(a==me){a.rook=0;document.exitPointerLock?.()}}

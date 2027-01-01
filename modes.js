@@ -15,8 +15,10 @@ function boom(a){
   for(const o of actors){if(o==a||o.dead||o.p.distanceTo(a.p)>8)continue;
     if(o==me)ring();else{o.daze=.7;popup(at(o,'head'),'EEEE','#bfefff',.25)}}
 }
+const deaf=document.createElement('div');
+deaf.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1';document.body.append(deaf);
 function ring(){
-  R.domElement.style.filter='brightness(1.5) blur(2px)';setTimeout(()=>R.domElement.style.filter='',350);
+  deaf.style.opacity=.45;clearTimeout(deaf.t);deaf.t=setTimeout(()=>deaf.style.opacity=0,350);
   if(!hiss)return;const c=hiss.ctx,o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.value=4300;
   g.gain.setValueAtTime(.12*cfg.vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.7);
 }

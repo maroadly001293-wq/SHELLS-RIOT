@@ -1,5 +1,10 @@
 'use strict';
 function ai(a,dt){
+  if(botStumbling(a))return;
+  think(a,dt);botHammer(a);botRook(a);
+}
+// walking, aiming and shooting
+function think(a,dt){
   if(TRAIN){a.v.x=a.v.z=0;return}
   if(LAB){a.v.x=a.v.z=0;return}
   a.think=(a.think||0)-dt;a.cool=(a.cool??2)-dt;
@@ -20,6 +25,7 @@ function ai(a,dt){
   const k=Math.min(1,dt*(a.ground?5:1));a.v.x+=(dir.x*speed-a.v.x)*k;a.v.z+=(dir.z*speed-a.v.z)*k;
 }
 function step(dt,t){
+  if(me&&locked(me))busy=Math.max(busy,.1); // no shooting while swinging or stunned
   if(me&&!menu)for(const a of actors)a.safe-=dt;
   const ix=menu?0:move.x+(keys.KeyD||0)-(keys.KeyA||0),iz=menu?0:move.y+(keys.KeyS||0)-(keys.KeyW||0);
   for(const a of actors){
@@ -48,4 +54,5 @@ function step(dt,t){
   $('x').style.opacity=flare&&spread>WEAPON.spreadNear+.015?.4:1;
   $('x').setAttribute('width',px);$('x').setAttribute('height',px);$('x').style.display=me.dead?'none':'';
   for(let i=puffs.length;i--;){const m=puffs[i];m.t-=dt;m.position.addScaledVector(m.v,dt);m.scale.setScalar(Math.max(.01,m.t*3));if(m.t<0){S.remove(m);puffs.splice(i,1)}}
+  hammerStep(dt,t);chessStep(dt);
 }

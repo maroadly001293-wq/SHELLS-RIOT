@@ -38,7 +38,7 @@ function stepItems(dt){
     if(gone){S.remove(d.g);items.splice(i,1)}
   }
 }
-function clearItems(){for(const d of items)S.remove(d.g);items.length=0}
+function clearItems(){for(const d of items)S.remove(d.g);items.length=0;clearRooks()}
 // ---- reload keyframes: time, right, up, back, tilt, turn, roll ----
 const ANIM={
  bow:[[0,0,0,0,0,0,0],[.15,-.1,.06,-.02,-.55,.5,.9],[.35,-.11,.07,-.02,-.7,.55,1],[.7,-.1,.05,-.02,-.5,.5,.85],[.8,-.02,.05,0,.6,0,-.25],[.9,0,-.02,0,-.15,0,.08],[1,0,0,0,0,0,0]],

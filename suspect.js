@@ -6,10 +6,12 @@ function makeSus(a){
   const get=n=>model.getObjectByName(n),hands=['hand_left','hand_right'].map(n=>{const g=new T.Group(),m=get(n);m.removeFromParent();m.position.set(0,0,0);g.add(m);g.scale.setScalar(SK*.8);S.add(g);return g});
   return{root,model,hands,head:[get('helmet'),get('body_extinguisher'),get('knife')],thrust:get('foam_thrust'),emit:0,trail:a.p.clone(),hiss:0};
 }
+// on: true = Compressed Suspect, 'king' = The King, false = McKenzie
 function setChar(a,on){
-  if(on&&!a.sus)a.sus=makeSus(a);
-  if(!on&&a.sus){S.remove(a.sus.root,...a.sus.hands);a.sus=null}
-  a.body.visible=!on;
+  const king=on=='king'||(a==me&&cfg.char=='king');
+  if(a.sus&&(!!a.sus.king!=king||!king&&!on)){S.remove(a.sus.root,...a.sus.hands);a.sus=null}
+  if(!a.sus&&(king||on))a.sus=king?makeKing():makeSus(a);
+  a.body.visible=!a.sus;
 }
 function blob(kind,p,v,size,life,grav){
   if(foam.length>=50){const o=foam.shift();S.remove(o);o.material.dispose()}
@@ -19,6 +21,7 @@ function blob(kind,p,v,size,life,grav){
 }
 function foamBurst(p,n){for(let i=0;i<n;i++)blob('foam_puff',p,V(rnd(5),Math.random()*3,rnd(5)),.07+Math.random()*.12,1.2,12)}
 function poseSus(a,dt,left,right,gq){
+  if(a.sus.king)return poseKing(a);
   const s=a.sus,now=performance.now()/1000,speed=Math.hypot(a.v.x,a.v.z),lv=a.v.clone().applyAxisAngle(UP,-a.yaw),mine=a==me&&fps&&!menu;
   s.root.position.copy(a.p);s.root.position.y+=MID+.12+Math.sin(now*3+a.yaw)*.05;
   s.root.rotation.set(T.MathUtils.clamp(lv.z*.04,-.3,.3),a.yaw,T.MathUtils.clamp(-lv.x*.04,-.3,.3),'YXZ');s.root.updateMatrixWorld(true);
@@ -33,6 +36,7 @@ function poseSus(a,dt,left,right,gq){
 }
 // punctured: rockets around like a released balloon
 function flySus(a,dt){
+  if(a.sus.king)return flyKing(a,dt);
   const s=a.sus,g=a.rag,p=g.p.pelvis;s.hands.forEach(h=>h.visible=false);s.thrust.visible=false;for(const o of s.head)o.visible=true;
   const on=a.dead<3.2;g.t-=dt;
   if(on&&g.t<0){g.t=.08+Math.random()*.14;g.v.set(rnd(26),rnd(22)+4,rnd(26));g.spin.set(rnd(30),rnd(30),rnd(30))}

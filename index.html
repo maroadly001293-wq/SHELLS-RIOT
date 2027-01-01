@@ -18,6 +18,7 @@ button{width:84px;height:84px;border-radius:50%;border:4px solid #3a1d0f;backgro
 #load button{position:static;width:auto;height:auto;border-radius:14px;padding:10px 28px}#go{display:none}#load #fix{font-size:12px;padding:4px 12px;background:#fff9}
 
 body.menu #x,body.menu #hud,body.menu #joy,body.menu>button{display:none!important}
+body.menu>#full:not([hidden]){display:block!important;z-index:7}
 #menu,#pane,#bye{inset:0;display:none;font-family:'Luckiest Guy',Impact,sans-serif}
 body.menu #menu{display:block;z-index:5}#menu div{position:static}
 #side{height:100%;width:min(46vw,430px);box-sizing:border-box;padding:12px 40px 28px 22px;display:flex;flex-direction:column;justify-content:center;gap:1.6vh;background:repeating-conic-gradient(at 0 0,#ffb81f 0 9deg,#ff9f1c 9deg 18deg);clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
@@ -43,6 +44,7 @@ body.edit #ed{display:flex}#ed button{position:static;width:auto;height:46px;bor
 <div id="menu"><div id="side"><h1>SHELLS<br>RIOT</h1><button id="play">PLAY</button><button id="arena">4v4 ARENA</button><button id="shop">SHOP</button><button id="opts">SETTINGS</button><button id="quit">EXIT GAME</button></div><div id="pane"></div></div>
 <div id="bye"><h1>See you, partner!</h1><p>You can close this tab now.</p><button id="again" style="max-width:240px">BACK</button></div>
 <button id="mb" style="right:206px;top:10px">MENU</button>
+<button id="full" aria-label="full screen" style="right:302px;top:10px">⛶</button>
 <div id="ed"><button data-e="minus">−</button><button data-e="plus">+</button><button data-e="copy">COPY</button><button data-e="del">DELETE COPY</button><button data-e="reset">RESET</button><button data-e="done">DONE</button></div>
 <svg id="x" viewBox="0 0 100 100" width="60" height="60"><circle cx="50" cy="50" r="36" stroke="#141414" stroke-width="3"/><path d="M50 0V24M50 76V100M0 50H24M76 50H100" stroke="#e0141c" stroke-width="5"/></svg><div id="hud">loading…</div><div id="joy"></div>
 <button id="fire" style="right:24px;bottom:90px">FIRE</button><button id="jump" style="right:128px;bottom:24px">JUMP</button>

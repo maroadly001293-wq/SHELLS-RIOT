@@ -109,9 +109,9 @@ const star=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path fil
 const daze=document.createElement('div');
 daze.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2;display:none;overflow:hidden;box-shadow:inset 0 0 90px #ffd23a';
 daze.innerHTML='<svg width="100%" height="100%" viewBox="-200 -100 400 200"></svg>';document.body.append(daze);
+const stars=[...Array(8)].map((_,i)=>{daze.firstChild.insertAdjacentHTML('beforeend',star(0,0,1,i%2?'#fff':'#ffe13a'));return daze.firstChild.lastChild});
 function screenStars(now){
-  let out='';for(let i=0;i<8;i++){const q=now*2.5+i*Math.PI/4;out+=star(Math.cos(q)*150,Math.sin(q)*68,.5+.3*Math.sin(now*6+i),i%2?'#fff':'#ffe13a')}
-  daze.firstChild.innerHTML=out;
+  stars.forEach((s,i)=>{const q=now*2.5+i*Math.PI/4;s.setAttribute('transform',`translate(${Math.cos(q)*150} ${Math.sin(q)*68}) scale(${.5+.3*Math.sin(now*6+i)})`)});
 }
 
 // ---- per frame ----
@@ -136,12 +136,9 @@ function hammerFrame(a,dt,now){
   if(a.trip>0&&!a.dead){const k=Math.sin((1-a.trip/HAM.trip)*Math.PI);if(a.sus)a.sus.root.rotateX(-k*.7);else a.root.rotateX(-k*.55)}
   if(a.stun>0&&!a.dead&&actors.includes(a))spinHalo(a,now);else if(a.halo)a.halo.visible=false;
 }
-
 let shadeWas;
-const step0=step;
-step=(dt,t)=>{
-  if(me&&locked(me))busy=Math.max(busy,.1);
-  step0(dt,t);
+// per frame (called at the end of step())
+function hammerStep(dt,t){
   for(const a of everyone)hammerFrame(a,dt,t);
   const hit=me.stun>0&&!me.dead&&!menu;
   daze.style.display=hit?'block':'none';
@@ -152,13 +149,10 @@ step=(dt,t)=>{
   const state=Math.ceil((me.cd||0)*5);if(state==shadeWas)return;shadeWas=state;
   const shade=`conic-gradient(transparent ${100-(me.cd||0)/HAM.cd*100}%,#000a 0)`;
   document.querySelectorAll('.ctl[data-k="bonk"] i').forEach(i=>i.style.background=shade);
-};
-
-// bots: use it now and then
-const ai0=ai;
-ai=(a,dt)=>{
-  if(a.sw>=0||a.trip>0){a.v.x*=.85;a.v.z*=.85;return}
-  ai0(a,dt);
+}
+// bots: true while swinging or stumbling (no other thinking then)
+function botStumbling(a){if(!(a.sw>=0||a.trip>0))return false;a.v.x*=.85;a.v.z*=.85;return true}
+function botHammer(a){
   if(TRAIN||LAB||!hammerModel||a.cd>0||me.dead&&!team)return;
   let foe=null,near=6;for(const o of actors){if(o.team==a.team||o.dead||o.stun>0||o.imm>0||o.safe>0)continue;const l=o.p.distanceTo(a.p);if(l<near){near=l;foe=o}}
   if(!foe)return;
@@ -166,9 +160,6 @@ ai=(a,dt)=>{
   if(oct.rayIntersect(new T.Ray(a.p.clone().add(V(0,1,0)),to))?.distance<d)return;
   a.yaw=Math.atan2(-to.x,-to.z);a.v.x=to.x*4;a.v.z=to.z*4;
   if(d<1.9){a.cool=Math.max(a.cool,.8);swing(a)}
-};
-
-const die0=die;
-die=(a,push)=>{a.stun=a.trip=0;a.sw=-1;quiet(a);die0(a,push)};
-const place0=place;
-place=(a,away)=>{a.stun=a.trip=0;a.sw=-1;a.imm=0;quiet(a);a.cd=a==me?0:3+Math.random()*5;place0(a,away)};
+}
+function hammerEnd(a){a.stun=a.trip=0;a.sw=-1;quiet(a)}
+function hammerPlaced(a){hammerEnd(a);a.imm=0;a.cd=a==me?0:3+Math.random()*5}

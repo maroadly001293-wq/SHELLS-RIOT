@@ -15,11 +15,19 @@ function decal(tex,pos,q,size,life,paw){
   if(decals.length>70){const d=decals.shift();S.remove(d);d.material.dispose()}return m}
 function juice(p,dir,n){for(let i=0;i<n&&drops.length<70;i++){const m=new T.Mesh(DROP,mat(pick(HUES)));m.position.copy(p);
   m.v=V(rnd(4),1+Math.random()*4,rnd(4)).addScaledVector(dir,Math.random()*3);m.scale.setScalar(.6+Math.random());m.t=2;S.add(m);drops.push(m)}}
-function popup(p,text,color,size){
+const LABELS=new Map(); // same text and colour reuse one picture instead of drawing and uploading it again
+function label(text,color){
+  const key=text+color;let l=LABELS.get(key);if(l)return l;
   const c=document.createElement('canvas'),g=c.getContext('2d'),font='900 90px "Arial Black",Impact,sans-serif';g.font=font;c.width=g.measureText(text).width+40;c.height=130;
   g.font=font;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=18;g.strokeStyle='#2a1208';g.strokeText(text,c.width/2,65);g.fillStyle=color;g.fillText(text,c.width/2,65);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const m=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true,rotation:rnd(.5)}));
-  m.position.copy(p).add(V(rnd(.4),.3+rnd(.2),rnd(.4)));m.w=c.width/c.height*size;m.h=size;m.t=0;m.renderOrder=9;S.add(m);pops.push(m)}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+  if(LABELS.size>=80){const [old,o]=LABELS.entries().next().value;o.t.dispose();LABELS.delete(old)}
+  LABELS.set(key,l={t,ratio:c.width/c.height});return l;
+}
+const labelMat=map=>new T.SpriteMaterial({map,depthTest:false,transparent:true,rotation:rnd(.5)});
+function popup(p,text,color,size){
+  const l=label(text,color),m=new T.Sprite(labelMat(l.t));
+  m.position.copy(p).add(V(rnd(.4),.3+rnd(.2),rnd(.4)));m.w=l.ratio*size;m.h=size;m.t=0;m.renderOrder=9;S.add(m);pops.push(m)}
 function walkPaint(a){
   if(!a.ground||a.dead||a.sus)return;
   if(decals.some(d=>!d.paw&&Math.hypot(d.position.x-a.p.x,d.position.z-a.p.z)<d.scale.x*.4&&Math.abs(d.position.y-a.p.y)<.4)){a.ink=14;a.last=a.p.clone();return}
@@ -37,5 +45,19 @@ function effects(dt){
     if(h||m.t<0){S.remove(m);drops.splice(i,1)}}
   for(let i=decals.length;i--;){const m=decals[i];m.t-=dt;m.material.opacity=m.o*Math.min(1,m.t/4);if(m.t<0){S.remove(m);m.material.dispose();decals.splice(i,1)}}
   for(let i=pops.length;i--;){const m=pops[i];m.t+=dt;const k=m.t<.15?m.t/.15*1.4:Math.max(1,1.4-(m.t-.15)*3);
-    m.position.y+=dt*.7;m.scale.set(m.w*k,m.h*k,1);m.material.opacity=Math.min(1,(1.2-m.t)*3);if(m.t>1.2){S.remove(m);m.material.map.dispose();m.material.dispose();pops.splice(i,1)}}
+    m.position.y+=dt*.7;m.scale.set(m.w*k,m.h*k,1);m.material.opacity=Math.min(1,(1.2-m.t)*3);if(m.t>1.2){S.remove(m);m.material.dispose();pops.splice(i,1)}}
+}
+// Draw everything once while the loading screen is still up, so nothing is built in the middle of a fight.
+// The kept materials are never disposed: that keeps their shaders ready.
+const KEEP=new T.Group();
+function warmUp(){
+  decal(SPLATS[0],V(),Q(),.1,1);KEEP.add(decals.pop());
+  KEEP.add(new T.Sprite(labelMat(label('0','#ffffff').t)));
+  for(const k in foamParts){const m=new T.Mesh(foamParts[k].geometry,foamParts[k].material.clone());m.material.transparent=true;m.material.depthWrite=false;KEEP.add(m)}
+  KEEP.add(halo(),piece('WQ',.1),piece('BK',.1),new T.Mesh(PUFF,mat(0xffffff)));
+  S.add(KEEP);
+  const was=[];S.traverse(o=>{was.push([o,o.visible,o.frustumCulled]);o.visible=true;o.frustumCulled=false});
+  R.render(S,C);
+  for(const [o,v,f] of was){o.visible=v;o.frustumCulled=f}
+  S.remove(KEEP);
 }
