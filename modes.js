@@ -46,7 +46,7 @@ function buildMap(mesh,len){
   const o=new Octree();o.fromGraphNode(mesh);return{mesh,oct:o,box:new T.Box3().setFromObject(mesh)};
 }
 function setMap(t){
-  team=t;const m=maps[t?'cqb':'arena'];for(const k in maps)S.remove(maps[k].mesh);S.add(m.mesh);oct=m.oct;box=m.box;
+  team=t;const m=maps[window.mapPick||(t?'cqb':'arena')];for(const k in maps)S.remove(maps[k].mesh);S.add(m.mesh);oct=m.oct;box=m.box;
   if(!m.spawn){let best=1e9;m.spawn=V();for(let x=-20;x<=20;x+=4)for(let z=-20;z<=20;z+=4){const g=oct.rayIntersect(new T.Ray(V(x,100,z),V(0,-1,0)));if(!g)continue;const y=100-g.distance,sc=y*4+Math.hypot(x,z);if(sc<best){best=sc;m.spawn.set(x,y+.1,z)}}}
   spawn.copy(m.spawn);actors.splice(0,actors.length,...everyone.slice(0,t?8:4));everyone.forEach(hide);
   SCORE[0]=SCORE[1]=score=0;wins='';for(const d of decals)d.t=0;
