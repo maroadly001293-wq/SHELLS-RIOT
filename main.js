@@ -5,6 +5,8 @@ try{
   const [m,h,w,fl,sl]=await Promise.all([load('map.glb'),load('mckenzie.glb'),load('bow.glb'),load('flare_gun.glb'),load('shell.glb')]);
   susModel=await load('compressed_suspect.glb');(await load('foam.glb')).traverse(o=>{if(o.isMesh)foamParts[o.name]=o});
   shellModel=sl;makeChess(await load('chess_board.glb'),await load('chess_king.glb'));makeSlug(await load('ks23.glb'));const cqb=await load('cqb.glb'),knight=await load('knight.glb');
+  tavKit=await load('tavern.glb');jarKit=await load('jars.glb');
+  window.loadSnow=async()=>{if(!maps.snow){const s=await load('snow.glb');s.rotation.y=Math.PI/2;maps.snow=buildMap(s,66)}};
   lib=await L.loadAsync(URLS['anims.glb']);lib.scene.updateMatrixWorld(true);lib.hip=lib.scene.getObjectByName('DEF-hips').getWorldPosition(V()).y;
   maps={arena:buildMap(m,55),cqb:buildMap(cqb,60)};oct=maps.arena.oct;box=maps.arena.box;
   h.updateMatrixWorld(true);const bone={};

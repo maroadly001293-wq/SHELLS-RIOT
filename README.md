@@ -14,6 +14,9 @@
 
 ## المساهمات (CC BY 4.0)
 - CQB Arena Setup — remyli
+- [Low Poly Tavern Interior](https://sketchfab.com/3d-models/low-poly-tavern-interior-5a71f5639df14b7bb6a67cab93d22079) — i.we.d, CC BY 4.0 (reduced)
+- [Jar & Glass Vessel Pack](https://sketchfab.com/3d-models/jar-glass-vessel-pack-40-base-meshes-free-24eb23b0f42047269aa254a97c3407d6) — HS, CC BY 4.0 (simplified)
+- [Snow Arena TDM Shooting Map](https://sketchfab.com/3d-models/snow-arena-tdm-shooting-map-f97cf4d37f594e8880a7ec0d44d8ba9c) — 00amza, CC BY 4.0 (textures resized)
 - Toy Hammer — DrKryzel
 - Chess Board — Anthony Yanez
 - Chess King — Amresh08_x_y_z

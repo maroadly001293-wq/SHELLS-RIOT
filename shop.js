@@ -75,7 +75,7 @@ function showItem(id,tabName){
   for(const b of scr.querySelectorAll('[data-s]'))b.onclick=()=>{skin(b.dataset.s);tint();delete icons.mckenzie;showItem(id,tabName)};
 }
 // ---- Play: choose a mode, then a map ----
-const MODES=[['FREE FOR ALL',false],['4v4 TEAMS',true],['ONE SHELL',null],['HAMMER PARTY',null]],PLACES=[['arena','Arena'],['cqb','CQB Arena']];
+const MODES=[['FREE FOR ALL',false],['4v4 TEAMS',true],['ONE SHELL',null],['HAMMER PARTY',null]],PLACES=[['arena','Arena'],['cqb','CQB Arena'],['snow','Snow Arena']];
 let lastMatch='';
 function playScreen(mode){
   const back='<div class="row"><button data-x>BACK</button></div>';
@@ -86,7 +86,8 @@ function playScreen(mode){
   }
   open_(back+'<h2>Choose a map</h2><div class="grid">'+PLACES.map(([id,n])=>`<button class="card" data-p="${id}">${n}</button>`).join('')+'</div>');
   scr.querySelector('[data-x]').onclick=()=>playScreen();
-  for(const b of scr.querySelectorAll('[data-p]'))b.onclick=()=>{
+  for(const b of scr.querySelectorAll('[data-p]'))b.onclick=async()=>{
+    if(b.dataset.p=='snow'){b.textContent='Loading…';await loadSnow()}
     const key=mode+b.dataset.p;window.mapPick=b.dataset.p;shut();
     if(TRAIN||key!=lastMatch){TRAIN=false;setMap(mode);lastMatch=key}
     closeMenu();document.documentElement.requestFullscreen?.().catch(()=>{});

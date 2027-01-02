@@ -6,19 +6,33 @@ function part(geo,c,x,y,z,to=bar){const m=new T.Mesh(geo,M(c));m.position.set(x,
 const bx=(w,h,d,c,x,y,z,to)=>part(new T.BoxGeometry(w,h,d),c,x,y,z,to),cy=(r,h,c,x,y,z,to)=>part(new T.CylinderGeometry(r,r,h,14),c,x,y,z,to);
 const SEATS={mckenzie:[-2.6,-.2,Math.PI*.85,'McKenzie'],knight:[2.7,-.4,Math.PI*1.18,'The Knight'],king:[.2,.9,Math.PI,'The King'],suspect:[4.3,-2.2,Math.PI*1.25,'Compressed Suspect']};
 const GHOSTS=[[-4.8,-2.4],[-1.2,-2.5],[5.2,.4],[.9,-4.3]]; // last one: the bartender, behind the counter
+let tavKit,jarKit;
+function put(src,x,y,z,h,yaw=0){ // copy a model piece: base on (x,y,z), h metres tall
+  src.updateWorldMatrix(true,false);const m=src.clone();src.matrixWorld.decompose(m.position,m.quaternion,m.scale);
+  const g=new T.Group(),turn=new T.Group();turn.add(m);turn.rotation.y=yaw;g.add(turn);
+  const b=new T.Box3().setFromObject(turn),s=b.getSize(V()),c=b.getCenter(V()),k=h/s.y;
+  turn.position.set(-c.x,-b.min.y,-c.z);const o=new T.Group();g.scale.setScalar(k);o.add(g);o.position.set(x,y,z);bar.add(o);return o;
+}
+const prop=(n,...a)=>put(tavKit.getObjectByName(n),...a);
 function buildBar(){
   bar.position.y=BY;S.add(bar);
   bx(14,.2,12,0x6b3f22,0,-.1,.5);for(let x=-6.5;x<7;x+=1)bx(.04,.01,12,0x4a2a16,x,.01,.5);
   for(const [w,d,x,z] of[[14,.3,0,-5.4],[.3,12,-7,.5],[.3,12,7,.5],[14,.3,0,6.6]]){bx(w,4.6,d,0x8a5a34,x,2.3,z);bx(w+.05,1.1,d+.05,0x4a2a16,x,.55,z)}
   bx(14,.2,12,0x3a1d0f,0,4.6,.5);for(const z of[-3,0,3])bx(14,.25,.3,0x2a140a,0,4.4,z);
   bx(6,1.05,.7,0x5a3018,0,.52,-3.5);bx(6.3,.12,.95,0xb5793f,0,1.1,-3.5);
-  const glass=[0x2f9e44,0xd22626,0xffb02e,0x1677c8,0x8b35c9];
-  for(let r=0;r<3;r++){const y=1.5+r*.75;bx(6,.08,.4,0x4a2a16,0,y,-5.1);for(let i=0;i<14;i++){const h=.28+(i*7+r*3)%4*.06;cy(.09,h,glass[(i+r*2)%5],-2.75+i*.42,y+h/2+.04,-5.1)}}
-  for(const x of[-2,-.6,2.1]){cy(.25,.08,0xd22626,x,.62,-2.7);cy(.05,.6,0x222222,x,.3,-2.7)}
-  for(const [x,z] of[[-6,-4.4],[-5.2,-4.6],[6,-4.4]]){cy(.5,1.1,0x7a4a26,x,.55,z);for(const y of[.25,.85])cy(.52,.08,0x333333,x,y,z)}
-  for(const [x,z] of[[-2.6,.5],[2.6,.3],[.2,1.7],[5,-1.6],[-4.6,-1.7]]){cy(.6,.08,0xb5793f,x,.72,z);cy(.08,.72,0x4a2a16,x,.36,z)}
-  for(const [x,z] of[[-2.6,-.25],[2.7,-.45]]){cy(.25,.1,0x5a3018,x,.42,z);cy(.07,.4,0x222222,x,.2,z)}
-  for(const x of[-4,0,4]){cy(.02,.8,0x111111,x,4,-1);const l=new T.Mesh(new T.ConeGeometry(.35,.3,14,1,true),new T.MeshBasicMaterial({color:0xffc83d,side:T.DoubleSide}));l.position.set(x,3.5,-1);bar.add(l)}
+  // props from the imported kits
+  for(const y of[1.5,2.25,3]){bx(6,.08,.4,0x4a2a16,0,y,-5.1);for(let i=0;i<9;i++)prop('bottle'+(1+(i+y*4|0)%3),-2.6+i*.65,y+.04,-5.1,.42+i%2*.08)}
+  const counter=prop('barCounter',0,0,-3.5,1.16,Math.PI/2);counter.scale.x=6/new T.Box3().setFromObject(counter).getSize(V()).x;
+  for(const x of[-4.4,4.4])prop('cupboard',x,0,-4.9,2.4,-Math.PI/2);
+  for(const [x,z] of[[-6,-3.4],[6,-3.4]])prop('barrel',x,0,z,1.1);prop('barrelCrane',-5.4,0,-4.6,1.2);
+  for(const [x,z,n] of[[-2.6,.5,'table1'],[2.6,.3,'table1'],[.2,1.7,'table1'],[5,-1.6,'table2'],[-4.6,-1.7,'table2']]){prop(n,x,0,z,.77);if(x!=.2){prop('mug',x+.2,.77,z,.22);prop('candleBig',x-.2,.77,z+.1,.24)}}
+  prop('pitcher',-4.6,.77,-1.2,.36);
+  for(const [x,z] of[[-2.6,-.25],[2.7,-.45],[-2,-2.7],[-.6,-2.7],[2.1,-2.7]])prop('chair',x,0,z,.47);
+  prop('bench',6.4,0,1.6,.5);
+  for(const s of[-1,1]){for(const z of[-2,2.5])prop('torch',s*6.65,2,z,.8,s>0?Math.PI:0);prop('shield',s*6.8,2.2,.3,1.1)}
+  for(const x of[-2.2,2.2])prop('flag',x,3.6,-5.15,.6);
+  for(const x of[-3.5,3.5])prop('chandelier',x,3.2,-1,1.2);
+  [...jarKit.children[0].getObjectsByProperty('isMesh',true)].forEach((j,i)=>{for(const x of[-1.9,1.3])put(j,x+i*.28,1.16,-3.45,.3)});
   // chessboard for the King
   bx(.7,.04,.7,0xeeddbb,.2,.79,1.7);for(let i=0;i<8;i++)cy(.04,.14,i%2?0x222222:0xffffff,-.05+i%4*.17,.88,1.5+(i/4|0)*.4);
   // foggy shadows: characters that are not in the game yet
@@ -26,7 +40,7 @@ function buildBar(){
   bar.ghosts=GHOSTS.map(([x,z],i)=>{const g=new T.Group();g.position.set(x,0,z);
     for(const [r,y,o] of[[.32,.7,1],[.26,1.3,1],[.45,.75,.4],[.38,1.3,.4]]){const m=new T.Mesh(new T.SphereGeometry(r,12,10),fog);m.position.y=y;m.scale.y=o<1?1.5:1.25;g.add(m)}
     bar.add(g);g.tip=i==3?'The bartender':'Someone new';return g});
-  bar.cup=cy(.07,.18,0xd9a441,0,1.35,-3.3);bar.mug=cy(.08,.16,0xffd23a,0,0,0);
+  bar.cup=cy(.07,.18,0xd9a441,0,1.35,-3.3);bar.mug=prop('mug',0,0,0,.2);
 }
 function makePatron(id,[x,z,yaw]){
   const a=actor();actors.splice(actors.indexOf(a),1);a.team=0;a.has=false;a.ground=true;a.id=id;
@@ -47,7 +61,7 @@ function act(a,dt,t){
     if(a.id=='mckenzie'){ // combs the tail
       const w=Math.sin(t*5)*.12;reach(a,'r',ahead(a,-.28,.28+w,.62),down.clone());reach(a,'l',ahead(a,-.3,-.05,.55),down.clone());
     }else{ // sips a drink now and then
-      const up=T.MathUtils.smoothstep(Math.sin(t*1.3),.2,.8);reach(a,'r',ahead(a,.35-up*.17,.14,.75+up*.4),down);bar.mug.position.copy(at(a,'hand_r')).y+=.08-BY;
+      const up=T.MathUtils.smoothstep(Math.sin(t*1.3),.2,.8);reach(a,'r',ahead(a,.35-up*.17,.14,.75+up*.4),down);bar.mug.position.copy(at(a,'hand_r')).y-=BY+.02;
     }
   }else if(a.id=='king'){a.p.y=BY+Math.sin(t*2)*.05}
   else if(Math.random()<dt*.5)foamBurst(a.p.clone().add(V(0,.9,0)),5);
