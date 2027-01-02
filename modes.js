@@ -40,6 +40,8 @@ function fireSlug(){
 // ---- maps and 4v4 team mode ----
 function hide(a){for(const o of[a.root,a.off,a.gun,a.sh,a.big,a.wreck,a.tag,...(a.kn?[a.kn.root]:[]),...(a.sus?[a.sus.root,...a.sus.hands]:[])])o.visible=false}
 function ground(x,z){for(let i=0;i<24;i++){const px=x-Math.sign(x)*i*.7,h=oct.rayIntersect(new T.Ray(V(px,50,z),V(0,-1,0)));if(h&&h.position.y<box.min.y+.8)return h.position.clone().add(V(0,.1,0))}return spawn.clone()}
+// stop the collision tree at 7 levels: three.js allows 16, which took over 1 GB of memory and crashed tablets
+const splitTree=Octree.prototype.split;Octree.prototype.split=function(level){return level<7?splitTree.call(this,level):this};
 function buildMap(mesh,len){
   let b=new T.Box3().setFromObject(mesh);const s=b.getSize(V());mesh.scale.multiplyScalar(len/Math.max(s.x,s.z));
   b.setFromObject(mesh);const c=b.getCenter(V());mesh.position.sub(V(c.x,b.min.y,c.z));mesh.updateMatrixWorld(true);
