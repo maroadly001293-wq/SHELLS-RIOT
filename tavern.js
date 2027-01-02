@@ -7,13 +7,13 @@ const bx=(w,h,d,c,x,y,z,to)=>part(new T.BoxGeometry(w,h,d),c,x,y,z,to),cy=(r,h,c
 const SEATS={mckenzie:[-2.6,-.2,Math.PI*.85,'McKenzie'],knight:[2.7,-.4,Math.PI*1.18,'The Knight'],king:[.2,.9,Math.PI,'The King'],suspect:[4.3,-2.2,Math.PI*1.25,'Compressed Suspect']};
 const GHOSTS=[[-4.8,-2.4],[-1.2,-2.5],[5.2,.4],[.9,-4.3]]; // last one: the bartender, behind the counter
 let tavKit,jarKit;
-function put(src,x,y,z,h,yaw=0){ // copy a model piece: base on (x,y,z), h metres tall
+function tavernPut(src,x,y,z,h,yaw=0){ // copy a model piece: base on (x,y,z), h metres tall
   src.updateWorldMatrix(true,false);const m=src.clone();src.matrixWorld.decompose(m.position,m.quaternion,m.scale);
   const g=new T.Group(),turn=new T.Group();turn.add(m);turn.rotation.y=yaw;g.add(turn);
   const b=new T.Box3().setFromObject(turn),s=b.getSize(V()),c=b.getCenter(V()),k=h/s.y;
   turn.position.set(-c.x,-b.min.y,-c.z);const o=new T.Group();g.scale.setScalar(k);o.add(g);o.position.set(x,y,z);bar.add(o);return o;
 }
-const prop=(n,...a)=>put(tavKit.getObjectByName(n),...a);
+const prop=(n,...a)=>tavernPut(tavKit.getObjectByName(n),...a);
 function buildBar(){
   bar.position.y=BY;S.add(bar);
   bx(14,.2,12,0x6b3f22,0,-.1,.5);for(let x=-6.5;x<7;x+=1)bx(.04,.01,12,0x4a2a16,x,.01,.5);
@@ -32,7 +32,7 @@ function buildBar(){
   for(const s of[-1,1]){for(const z of[-2,2.5])prop('torch',s*6.65,2,z,.8,s>0?Math.PI:0);prop('shield',s*6.8,2.2,.3,1.1)}
   for(const x of[-2.2,2.2])prop('flag',x,3.6,-5.15,.6);
   for(const x of[-3.5,3.5])prop('chandelier',x,3.2,-1,1.2);
-  [...jarKit.children[0].getObjectsByProperty('isMesh',true)].forEach((j,i)=>{for(const x of[-1.9,1.3])put(j,x+i*.28,1.16,-3.45,.3)});
+  [...jarKit.children[0].getObjectsByProperty('isMesh',true)].forEach((j,i)=>{for(const x of[-1.9,1.3])tavernPut(j,x+i*.28,1.16,-3.45,.3)});
   // chessboard for the King
   bx(.7,.04,.7,0xeeddbb,.2,.79,1.7);for(let i=0;i<8;i++)cy(.04,.14,i%2?0x222222:0xffffff,-.05+i%4*.17,.88,1.5+(i/4|0)*.4);
   // foggy shadows: characters that are not in the game yet
