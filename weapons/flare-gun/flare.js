@@ -1,0 +1,58 @@
+'use strict';
+// ---- flare-gun: blows up on every shot ----
+let shellModel,flareModel,wreckModel;const debris=[];
+const MUZ=()=>GRIP.clone().add(V(0,.17,-.37));
+function fit(obj,pivot,k,q){const g=new T.Group(),w=new T.Group();obj.position.sub(pivot);w.add(obj);w.scale.setScalar(k);w.quaternion.copy(q);g.add(w);return g}
+function makeFlare(scene){
+  const k=.42/405,turn=Q().setFromAxisAngle(UP,-Math.PI/2),make=m=>{const g=fit(m,V(30,80,-292),k,turn);g.children[0].position.copy(GRIP);const o=new T.Group();o.add(g);return o};
+  flareModel=make(scene.clone(true));
+  const bad=scene.clone(true);bad.updateMatrixWorld(true);
+  bad.traverse(o=>{if(!o.isMesh)return;o.geometry=o.geometry.clone();const p=o.geometry.attributes.position,v=V(),inv=o.matrixWorld.clone().invert();
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
+      if(v.x<-110){v.x=-110+Math.sin(v.y*.11+v.z*.3)*45}           // barrel is gone, jagged edge
+      v.x+=Math.sin(v.y*.07)*16;v.y+=Math.sin(v.x*.05+v.z*.2)*18;v.z+=Math.sin(v.x*.09)*14;
+      v.applyMatrix4(inv);p.setXYZ(i,v.x,v.y,v.z)}
+    o.geometry.computeVertexNormals();o.material=o.material.clone();o.material.color.multiplyScalar(.28)});
+  wreckModel=make(bad);
+}
+const shellMesh=len=>fit(shellModel.clone(true),V(),len/1.25,Q().setFromUnitVectors(V(.76,0,-.65).normalize(),V(0,0,-1)));
+const equip=(a,w)=>give(a,w,AMMO[w]);
+function crosshair(w){
+  $('x').setAttribute('viewBox',w=='twin'?'0 0 200 100':'0 0 100 100');
+  if(w=='twin'){$('x').innerHTML=TWIN_X;return}
+  $('x').innerHTML=w=='flare'?'<circle cx="50" cy="50" r="34" stroke="#141414" stroke-width="5"/><circle cx="50" cy="50" r="7" fill="#e0141c"/><path d="M50 4V30M50 70V96M4 50H30M70 50H96" stroke="#e0141c" stroke-width="7"/>':w=='slug'?'<circle cx="50" cy="50" r="38" stroke="#141414" stroke-width="3"/><path d="M50 2V98M2 50H98M44 26H56M46 34H54M44 66H56M46 74H54M26 44V56M34 46V54M66 46V54M74 44V56" stroke="#e0141c" stroke-width="2"/>':BOW_X;
+}
+function fireFlare(){
+  busy=2.1;me.ammo--;me.ft=0;me.thrown=0;me.kv+=30;bang('flare');play('shot');play('pump');
+  const {from,dir}=aim(),mz=me.gun.localToWorld(MUZ()),wall=oct.rayIntersect(new T.Ray(from,dir));
+  for(const c of[0xffffff,0xffd23a,0xff5a1f,0xd8262c,0x555555])puff(mz,c,7);
+  // blast jump: shooting a near surface launches you the opposite way
+  if(wall&&wall.distance<3.2){me.v.addScaledVector(dir,-16);if(dir.y<-.5)me.v.y=-dir.y*16;me.ground=false;puff(wall.position,0xff8c00,14)}
+  else me.v.addScaledVector(dir,-5);
+  for(const a of actors){if(a.team==0||a.dead)continue;
+    const to=a.p.clone().add(V(0,eyeH*.6,0)).sub(from),d=to.length();to.normalize();
+    if(d>3.5||to.dot(dir)<.85||(wall&&wall.distance<d-.6))continue;
+    const n=Math.round(d<=2?100:T.MathUtils.mapLinear(d,2,3.5,90,40)),pt=at(a,'spine_03');
+    popup(pt,String(n),'#ff5a1f',.5);a.sus||juice(pt,dir,30);hurt(a,n,dir.clone().multiplyScalar(8).add(V(0,4,0)),me,'flare');
+  }
+  me.wreck.visible=true;me.gun.visible=false;hud();
+}
+function throwWreck(){
+  const m=wreckModel.clone(),dir=aim().dir,p=me.wreck.localToWorld(GRIP.clone());
+  m.children[0].position.copy(GRIP).negate();const g=new T.Group();g.add(m);g.position.copy(p);S.add(g);
+  debris.push({g,v:dir.multiplyScalar(17).add(V(0,2.5,0)),t:0,bounced:false,hit:false});me.wreck.visible=false;
+}
+function flyDebris(dt){
+  for(let i=debris.length;i--;){const d=debris[i];d.t+=dt;
+    for(let n=0;n<3;n++){const h=dt/3;d.v.y-=20*h;d.g.position.addScaledVector(d.v,h);
+      const c=oct.sphereIntersect(new T.Sphere(d.g.position,.14));
+      if(c){d.g.position.addScaledVector(c.normal,c.depth);const into=d.v.dot(c.normal);if(into<0){d.v.addScaledVector(c.normal,-1.4*into).multiplyScalar(.7);d.bounced=true}}
+      if(!d.hit&&d.v.length()>3)for(const a of actors){if(a.dead||(a==me&&!d.bounced)||(a!=me&&a.team==0))continue;
+        if(new T.Line3(a.p.clone().add(V(0,.2,0)),a.p.clone().add(V(0,eyeH,0))).closestPointToPoint(d.g.position,true,V()).distanceTo(d.g.position)<.45){
+          const dmg=5+Math.floor(Math.random()*11);popup(d.g.position.clone(),String(dmg),'#ffffff',.35);
+          hurt(a,dmg,d.v.clone().multiplyScalar(.15),a==me?undefined:me,'flare');d.v.multiplyScalar(-.3);d.hit=true;break}}
+    }
+    d.g.rotation.x+=d.v.length()*dt*1.5;d.g.rotation.z+=d.v.length()*dt;
+    if(d.t>4){S.remove(d.g);debris.splice(i,1)}
+  }
+}
